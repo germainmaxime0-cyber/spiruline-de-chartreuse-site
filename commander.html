@@ -720,6 +720,58 @@ function fieldsErrorText(labels) {
 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function emptyOr(value, otherError) { return value.trim() === '' ? 'Champ obligatoire' : otherError; }
+
+// --- Vérification en direct : dès qu'on quitte une case, elle passe en rouge si elle est vide ou mal remplie ---
+function phoneError(countryId, value) {
+  const country = document.getElementById(countryId).value;
+  return isPhoneValid(country, value) ? null : (country === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide');
+}
+function needsStreetAddress() {
+  const s = document.querySelector('input[name="shipping"]:checked');
+  return !s || s.value !== 'retrait';
+}
+const LIVE_FIELDS = {
+  addrPrenom: { label: 'Prénom', check: v => emptyOr(v, null) },
+  addrNom: { label: 'Nom', check: v => emptyOr(v, null) },
+  addrEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
+  addrTel: { label: 'Téléphone', check: v => emptyOr(v, phoneError('addrTelCountry', v)) },
+  addrRue: { label: 'Adresse', check: v => needsStreetAddress() ? emptyOr(v, null) : null },
+  addrCp: { label: 'Code postal', check: v => needsStreetAddress() ? emptyOr(v, /^\d{5}$/.test(v) ? null : '5 chiffres attendus') : null },
+  addrVille: { label: 'Ville', check: v => needsStreetAddress() ? emptyOr(v, null) : null },
+  loginEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide') },
+  forgotEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide') },
+  signupEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
+  signupPassword: { label: 'Mot de passe', check: v => v.length < 8 ? '8 caractères minimum' : null, raw: true },
+  signupPrenom: { label: 'Prénom', check: v => emptyOr(v, null) },
+  signupNom: { label: 'Nom', check: v => emptyOr(v, null) },
+  signupTel: { label: 'Téléphone', check: v => emptyOr(v, phoneError('signupTelCountry', v)) },
+  signupRue: { label: 'Adresse', check: v => emptyOr(v, null) },
+  signupCp: { label: 'Code postal', check: v => emptyOr(v, null) },
+  signupVille: { label: 'Ville', check: v => emptyOr(v, null) },
+};
+function liveCheck(el) {
+  const rule = LIVE_FIELDS[el.id];
+  if (!rule || el.readOnly) return;
+  const value = rule.raw ? el.value : el.value.trim();
+  const error = rule.check(value);
+  if (error) setFieldError(el, rule.label + ' : ' + error.charAt(0).toLowerCase() + error.slice(1));
+  else clearFieldError(el);
+}
+document.addEventListener('focusout', e => {
+  if (e.target && LIVE_FIELDS[e.target.id]) liveCheck(e.target);
+});
+// Changer d'indicatif pays revérifie le téléphone s'il est déjà rempli.
+document.addEventListener('change', e => {
+  const map = { addrTelCountry: 'addrTel', signupTelCountry: 'signupTel' };
+  const tel = map[e.target.id] && document.getElementById(map[e.target.id]);
+  if (tel && tel.value.trim() !== '') liveCheck(tel);
+});
+// Passer en « Retrait à la ferme » retire le rouge des champs d'adresse devenus inutiles.
+document.addEventListener('change', e => {
+  if (e.target.name === 'shipping' && e.target.value === 'retrait') {
+    ['addrRue', 'addrCp', 'addrVille', 'searchRelayBtn'].forEach(id => { const el = document.getElementById(id); if (el) clearFieldError(el); });
+  }
+});
 ['input', 'change'].forEach(evt => document.addEventListener(evt, e => {
   const t = e.target;
   if (t && t.classList && t.classList.contains('field-invalid')) clearFieldError(t);
@@ -1088,7 +1140,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     { el: $('addrEmail'), label: 'Email', error: emptyOr(address.email, EMAIL_RE.test(address.email) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
     { el: $('addrTel'), label: 'Téléphone', error: emptyOr(telLocal, isPhoneValid(telCountry, telLocal) ? null : (telCountry === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide')) },
     { el: $('addrRue'), label: 'Adresse', error: needsStreet ? emptyOr(address.rue, null) : null },
-    { el: $('addrCp'), label: 'Code postal', error: needsStreet ? emptyOr(address.codePostal, /^\d{5}$/.test(address.codePostal) ? null : 'Code postal à 5 chiffres') : null },
+    { el: $('addrCp'), label: 'Code postal', error: needsStreet ? emptyOr(address.codePostal, /^\d{5}$/.test(address.codePostal) ? null : '5 chiffres attendus') : null },
     { el: $('addrVille'), label: 'Ville', error: needsStreet ? emptyOr(address.ville, null) : null },
     { el: $('searchRelayBtn'), label: 'Point relais', error: shipping === 'relais' && !selectedRelayPoint ? 'Cherchez puis choisissez un point relais sur la carte' : null },
     { el: $('cgvCheckbox'), label: 'Conditions Générales de Vente', error: $('cgvCheckbox').checked ? null : 'Merci d\'accepter les CGV' },
