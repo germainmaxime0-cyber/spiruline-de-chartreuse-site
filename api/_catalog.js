@@ -1,5 +1,7 @@
 // Catalogue AUTORITAIRE utilisé par create-checkout-session.js (prix + poids colis).
 // Doit rester synchronisé avec le CATALOG déclaré côté front-end dans commander.html (mêmes identifiants produit/variante).
+// Les prix sont aussi affichés sur les fiches produits (spiruline-paillettes.html, spiruline-poudre.html,
+// spiruline-comprimes.html) et dans le bloc « Quelle spiruline choisir ? » de commander.html : les mettre à jour aussi.
 //
 // weightG = poids réel du colis expédié en grammes (poids du produit + emballage), affiché dans les
 // métadonnées Stripe pour créer le bon de livraison à la main sur Boxtal/La Poste Pro. Règle d'emballage

@@ -31,6 +31,21 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.spirulinedechartreuse.com/spiruline-paillettes.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.spirulinedechartreuse.com/spiruline-poudre.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.spirulinedechartreuse.com/spiruline-comprimes.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.spirulinedechartreuse.com/mentions-legales.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
