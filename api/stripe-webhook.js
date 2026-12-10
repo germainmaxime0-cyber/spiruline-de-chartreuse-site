@@ -16,6 +16,7 @@ const { saveOrder, generateOrderNumber } = require('./_orders');
 const { markCustomerOrdered } = require('./_customers');
 const { sendEmail, businessEmail } = require('./_mailer');
 const { customerRecapHtml, businessRecapHtml } = require('./_order-email');
+const { getOrCreateThanksCode, markThanksCodeUsed } = require('./_thanks-code');
 
 // Vercel doit nous donner le corps brut (non parsé) pour que la vérification de signature Stripe fonctionne.
 module.exports.config = { api: { bodyParser: false } };
@@ -49,6 +50,16 @@ module.exports = async (req, res) => {
     try {
       const fullSession = await stripe.checkout.sessions.retrieve(session.id);
       const order = await buildOrder(fullSession);
+      // Code -10 % pour la prochaine commande (le même que celui affiché sur la page de remerciement),
+      // et code « merci » éventuellement utilisé pour CETTE commande marqué comme consommé.
+      // Ne doit jamais empêcher l'enregistrement de la commande.
+      try {
+        const usedCode = fullSession.metadata && fullSession.metadata.code_merci_utilise;
+        if (usedCode) await markThanksCodeUsed(usedCode, order.id);
+        order.codeMerci = await getOrCreateThanksCode(order.id);
+      } catch (thanksErr) {
+        console.error('Code merci indisponible pour', session.id, thanksErr);
+      }
       await saveOrder(order);
       const customerEmail = fullSession.metadata && fullSession.metadata.compte_client;
       if (customerEmail) {

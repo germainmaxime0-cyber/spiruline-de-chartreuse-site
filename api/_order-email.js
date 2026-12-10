@@ -89,6 +89,16 @@ function totalsBreakdownHtml(order) {
   return `<ul>${lines.join('')}</ul><p><strong>Total : ${totalHtml(order)}</strong></p>`;
 }
 
+// Code -10 % personnel pour la prochaine commande (voir _thanks-code.js).
+function thanksCodeHtml(order) {
+  if (!order.codeMerci) return '';
+  return `<div style="border:2px dashed ${BRAND_COLOR};border-radius:10px;padding:14px;margin:16px 0;text-align:center;">
+    <p style="margin:0 0 6px;">Pour vous remercier, <strong>-10 % sur votre prochaine commande</strong> avec ce code :</p>
+    <p style="margin:0;font-size:20px;font-weight:bold;letter-spacing:2px;color:${BRAND_COLOR};">${order.codeMerci}</p>
+    <p style="margin:6px 0 0;font-size:12px;color:#777;">À saisir dans le panier, case « Code promo ». Valable une fois, pendant un an.</p>
+  </div>`;
+}
+
 function customerRecapHtml(order) {
   return wrapEmailHtml(`
     <p>Bonjour ${order.prenom || ''},</p>
@@ -97,6 +107,7 @@ function customerRecapHtml(order) {
     ${totalsBreakdownHtml(order)}
     ${deliveryHtml(order)}
     ${paymentInstructionsHtml(order)}
+    ${thanksCodeHtml(order)}
     <p>À bientôt,<br>L'équipe Spiruline de Chartreuse</p>
   `);
 }

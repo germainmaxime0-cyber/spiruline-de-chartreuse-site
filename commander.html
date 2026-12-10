@@ -189,6 +189,23 @@ a{text-decoration:none;}
 .promo-message.error{color:#b23b3b;}
 .auto-discount-note{font-size:12px;color:#0E7C74;font-weight:700;margin-top:0.7rem;}
 .cart-footer{padding:1.5rem;border-top:1px solid #e8e4d9;}
+.cart-steps{display:flex;gap:0.4rem;padding:0.7rem 1.5rem;background:#F0EBE0;font-size:12px;font-weight:700;color:#999;border-bottom:1px solid #e8e4d9;}
+.cart-steps span{flex:1;text-align:center;padding:4px 0;border-bottom:2px solid transparent;}
+.cart-steps span.active{color:#0E7C74;border-bottom-color:#0E7C74;}
+.cart-step1-footer{padding:1.2rem 1.5rem 1.5rem;border-top:1px solid #e8e4d9;}
+.cart-back-btn{background:none;border:none;color:#0E7C74;font-size:13px;font-weight:700;cursor:pointer;padding:0;margin-bottom:1rem;font-family:'Lato',sans-serif;}
+.guest-note{font-size:12px;color:#555;text-align:center;margin-top:0.7rem;}
+.guest-note strong{color:#0E7C74;}
+.free-ship-progress{background:#F0EBE0;border-radius:10px;padding:10px 12px;margin-bottom:1rem;font-size:13px;color:#2d2d2d;text-align:center;}
+.free-ship-progress strong{color:#0E7C74;}
+.free-ship-bar{height:7px;background:white;border-radius:4px;overflow:hidden;margin-top:7px;}
+.free-ship-bar div{height:100%;background:#0E7C74;border-radius:4px;transition:width 0.3s ease;}
+.free-ship-progress.done{background:#E3F5F3;color:#0E7C74;font-weight:700;}
+.link-toggle{background:none;border:none;color:#0E7C74;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-family:'Lato',sans-serif;margin:0.2rem 0 0.6rem;}
+.thanks-code-box{margin:0.8rem auto 0;max-width:460px;background:white;border:2px dashed #0E7C74;border-radius:12px;padding:12px 14px;font-weight:400;color:#2d2d2d;}
+.thanks-code-box .code{display:inline-block;font-size:20px;font-weight:700;letter-spacing:2px;color:#0E7C74;margin:6px 8px 4px 0;}
+.thanks-code-box button{background:#0E7C74;color:white;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;}
+.thanks-code-box small{display:block;color:#777;font-size:11px;}
 .shipping-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;}
 .shipping-option{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 0.9rem;border:1px solid #e0d8cc;border-radius:10px;font-size:13px;cursor:pointer;}
 .shipping-option input{accent-color:#0E7C74;}
@@ -551,11 +568,25 @@ a{text-decoration:none;}
     <h2>Votre panier</h2>
     <button class="cart-close" id="cartClose" aria-label="Fermer le panier">&times;</button>
   </div>
-  <div class="account-section" id="accountSection"></div>
-  <div class="cart-items" id="cartItems">
-    <p class="cart-empty">Votre panier est vide.</p>
+  <div class="cart-steps" id="cartSteps" style="display:none;"><span id="cartStepLabel1" class="active">1. Panier</span><span id="cartStepLabel2">2. Livraison et paiement</span></div>
+  <div id="cartStep1">
+    <div class="cart-items" id="cartItems">
+      <p class="cart-empty">Votre panier est vide.</p>
+    </div>
+    <div class="cart-step1-footer" id="cartStep1Footer" style="display:none;">
+      <div class="free-ship-progress" id="freeShipProgress"></div>
+      <div class="cart-totals"><span>Sous-total</span><span id="cartStep1Subtotal">0&nbsp;&euro;</span></div>
+      <button class="checkout-btn" id="goToCheckoutBtn" style="margin-top:0.8rem;">Commander &rarr;</button>
+      <p class="guest-note"><strong>Pas besoin de cr&eacute;er un compte</strong> pour commander.</p>
+    </div>
   </div>
-  <div class="cart-footer" id="cartFooter" style="display:none;">
+  <div id="cartStep2" style="display:none;">
+  <div style="padding:1rem 1.5rem 0;">
+    <button type="button" class="cart-back-btn" id="backToCartBtn" style="margin-bottom:0.6rem;">&larr; Retour au panier</button>
+  </div>
+  <div class="account-section" id="accountSection" style="background:none;border-bottom:none;padding-top:0;"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none;border-top:none;padding-top:0.5rem;">
+    <div class="free-ship-progress" id="freeShipProgress2"></div>
     <p class="shipping-free-note" id="shippingFreeNote" style="display:none;">&#127881; Livraison offerte&nbsp;!</p>
     <div class="shipping-options" id="shippingOptions">
       <label class="shipping-option"><input type="radio" name="shipping" value="relais" checked><span>Point relais</span><strong>4,60&nbsp;&euro;</strong></label>
@@ -564,7 +595,7 @@ a{text-decoration:none;}
     </div>
     <p class="pickup-note" id="pickupNote" style="display:none;">Retrait au GAEC Char'Algue, 458 Rue de la Grande Terre, 38660 Le Touvet &mdash; mercredi de 16h &agrave; 18h30 et samedi de 9h30 &agrave; 12h30.</p>
     <div class="address-form" id="addressForm">
-      <p class="address-form-title">Vos coordonn&eacute;es de livraison</p>
+      <p class="address-form-title">Vos coordonn&eacute;es</p>
       <div class="address-row">
         <input type="text" id="addrPrenom" placeholder="Pr&eacute;nom" autocomplete="given-name">
         <input type="text" id="addrNom" placeholder="Nom" autocomplete="family-name">
@@ -596,7 +627,8 @@ a{text-decoration:none;}
         <p class="relay-point-error" id="relayPointError" style="display:none;"></p>
       </div>
     </div>
-    <div class="promo-row">
+    <button type="button" class="link-toggle" id="promoToggleBtn">Vous avez un code promo&nbsp;?</button>
+    <div class="promo-row" id="promoRow" style="display:none;margin-top:0;">
       <input type="text" id="promoCodeInput" placeholder="Code promo">
       <button type="button" class="promo-apply-btn" id="promoApplyBtn">Appliquer</button>
     </div>
@@ -606,11 +638,12 @@ a{text-decoration:none;}
     <div class="cart-totals"><span>Livraison</span><span id="cartShippingCost">0&nbsp;&euro;</span></div>
     <div class="cart-total-final"><span>Total</span><span id="cartTotal">0&nbsp;&euro;</span></div>
     <p class="address-form-title">Mode de paiement</p>
-    <div class="shipping-options" id="paymentOptions">
-      <label class="shipping-option"><input type="radio" name="payment" value="carte" checked><span>Carte bancaire</span></label>
-      <label class="shipping-option"><input type="radio" name="payment" value="cheque"><span>Ch&egrave;que</span></label>
-      <label class="shipping-option"><input type="radio" name="payment" value="virement"><span>Virement</span></label>
+    <div class="shipping-options" id="paymentOptions" style="margin-bottom:0.3rem;">
+      <label class="shipping-option"><input type="radio" name="payment" value="carte" checked><span>Carte bancaire, Apple Pay, Google Pay</span></label>
+      <label class="shipping-option other-payment" style="display:none;"><input type="radio" name="payment" value="cheque"><span>Ch&egrave;que</span></label>
+      <label class="shipping-option other-payment" style="display:none;"><input type="radio" name="payment" value="virement"><span>Virement</span></label>
     </div>
+    <button type="button" class="link-toggle" id="otherPaymentToggle">Payer par ch&egrave;que ou virement</button>
     <p class="pickup-note" id="chequeNote" style="display:none;">Vous recevrez par email l'adresse &agrave; laquelle envoyer votre ch&egrave;que &agrave; l'ordre de GAEC Char'Algue. La commande sera exp&eacute;di&eacute;e/pr&eacute;par&eacute;e &agrave; r&eacute;ception du r&egrave;glement.</p>
     <p class="pickup-note" id="virementNote" style="display:none;">Vous recevrez par email le RIB du GAEC Char'Algue pour effectuer votre virement. La commande sera exp&eacute;di&eacute;e/pr&eacute;par&eacute;e &agrave; r&eacute;ception du r&egrave;glement.</p>
     <label class="cgv-check">
@@ -621,6 +654,7 @@ a{text-decoration:none;}
     <button class="checkout-btn" id="checkoutBtn">Passer au paiement &rarr;</button>
     <p class="checkout-note" id="checkoutNote">Paiement s&eacute;curis&eacute; par carte bancaire (Stripe)</p>
     <div class="manual-order-success" id="manualOrderSuccess" style="display:none;"></div>
+  </div>
   </div>
 </div>
 
@@ -824,6 +858,13 @@ function saveCart(cart) {
 
 let cart = loadCart();
 
+function thanksCodeBoxHtml(code) {
+  const safe = String(code).replace(/[^A-Z0-9-]/g, '');
+  return `<div class="thanks-code-box">Pour vous remercier&nbsp;: <strong>-10&nbsp;% sur votre prochaine commande</strong><br>` +
+    `<span class="code">${safe}</span><button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safe}').then(() => { this.textContent = 'Copié ✓'; })">Copier</button>` +
+    `<small>Valable une fois pendant un an, à saisir dans le panier (« Vous avez un code promo ? »). Il est aussi dans votre email.</small></div>`;
+}
+
 // Retour depuis Stripe (succès ou annulation du paiement par carte) : on informe le client
 // directement sur la page, puisqu'il n'y a sinon aucune confirmation visible après redirection.
 (function handlePaymentReturn() {
@@ -838,6 +879,14 @@ let cart = loadCart();
     banner.style.display = 'block';
     cart = [];
     saveCart(cart);
+    // Code -10 % pour la prochaine commande (aussi envoyé dans l'email de confirmation).
+    const sessionId = params.get('session_id');
+    if (sessionId) {
+      fetch('/api/thanks-code?session_id=' + encodeURIComponent(sessionId))
+        .then(r => r.json())
+        .then(data => { if (data.code) banner.insertAdjacentHTML('beforeend', thanksCodeBoxHtml(data.code)); })
+        .catch(() => {});
+    }
   } else if (paiement === 'annule') {
     banner.textContent = 'Paiement annulé — votre panier a été conservé, vous pouvez réessayer quand vous le souhaitez.';
     banner.className = 'payment-banner cancel';
@@ -846,6 +895,7 @@ let cart = loadCart();
 
   const url = new URL(window.location.href);
   url.searchParams.delete('paiement');
+  url.searchParams.delete('session_id');
   window.history.replaceState({}, '', url);
 })();
 
@@ -898,10 +948,15 @@ function renderCart() {
   if (cart.length === 0) {
     itemsEl.innerHTML = '<p class="cart-empty">Votre panier est vide.</p>';
     footerEl.style.display = 'none';
+    document.getElementById('cartStep1Footer').style.display = 'none';
+    showCartStep(1);
+    document.getElementById('cartSteps').style.display = 'none';
     return;
   }
 
   footerEl.style.display = 'block';
+  document.getElementById('cartStep1Footer').style.display = 'block';
+  document.getElementById('cartSteps').style.display = 'flex';
   itemsEl.innerHTML = cart.map((item, index) => {
     const product = CATALOG[item.productId];
     const variant = product.variants[item.variantIndex];
@@ -978,8 +1033,11 @@ function updateTotals() {
   const selectedShipping = document.querySelector('input[name="shipping"]:checked').value;
   const shippingCost = freeShipping ? 0 : SHIPPING_RATES[selectedShipping];
 
-  document.getElementById('shippingFreeNote').style.display = freeShipping ? 'block' : 'none';
+  // Le bandeau « Plus que X € » remplace l'ancienne simple mention « Livraison offerte ! ».
+  document.getElementById('shippingFreeNote').style.display = 'none';
+  renderFreeShippingProgress(subtotal, codeFreeShipping);
   document.getElementById('cartSubtotal').textContent = formatPrice(subtotal);
+  document.getElementById('cartStep1Subtotal').textContent = formatPrice(subtotal);
 
   const discountRow = document.getElementById('cartDiscountRow');
   if (percentOff > 0) {
@@ -992,6 +1050,40 @@ function updateTotals() {
 
   document.getElementById('cartShippingCost').textContent = shippingCost === 0 ? 'Gratuite' : formatPrice(shippingCost);
   document.getElementById('cartTotal').textContent = formatPrice(subtotal - discountAmount + shippingCost);
+}
+
+// Message « Plus que X € pour la livraison offerte » + barre de progression, affiché à l'étape
+// panier et à l'étape livraison. Le seuil (100 €) est calculé sur le panier avant réduction,
+// exactement comme côté serveur.
+function renderFreeShippingProgress(subtotal, codeFreeShipping) {
+  let html, done;
+  if (codeFreeShipping) {
+    html = '&#127881; Livraison offerte avec votre code&nbsp;!'; done = true;
+  } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+    html = '&#127881; Livraison offerte&nbsp;!'; done = true;
+  } else {
+    const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
+    const pct = Math.max(4, Math.min(100, subtotal / FREE_SHIPPING_THRESHOLD * 100));
+    html = `Plus que <strong>${formatPrice(remaining)}</strong> pour la livraison offerte` +
+      `<div class="free-ship-bar"><div style="width:${pct}%"></div></div>`;
+    done = false;
+  }
+  ['freeShipProgress', 'freeShipProgress2'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = html;
+    el.classList.toggle('done', done);
+  });
+}
+
+// Deux étapes courtes dans le panier : 1) le panier, 2) livraison + paiement.
+function showCartStep(n) {
+  document.getElementById('cartStep1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('cartStep2').style.display = n === 2 ? 'block' : 'none';
+  document.getElementById('cartStepLabel1').classList.toggle('active', n === 1);
+  document.getElementById('cartStepLabel2').classList.toggle('active', n === 2);
+  document.querySelector('.cart-header h2').textContent = n === 1 ? 'Votre panier' : 'Livraison et paiement';
+  document.getElementById('cartDrawer').scrollTop = 0;
+  if (n === 2 && relayLeafletMap) setTimeout(() => relayLeafletMap.invalidateSize(), 50);
 }
 
 function updateRelayPickerVisibility() {
@@ -1101,6 +1193,36 @@ cartOverlay.addEventListener('click', closeCart);
   window.history.replaceState({}, '', url);
 })();
 
+document.getElementById('goToCheckoutBtn').addEventListener('click', () => showCartStep(2));
+document.getElementById('backToCartBtn').addEventListener('click', () => showCartStep(1));
+
+document.getElementById('promoToggleBtn').addEventListener('click', function() {
+  this.style.display = 'none';
+  document.getElementById('promoRow').style.display = 'flex';
+  document.getElementById('promoCodeInput').focus();
+});
+
+document.getElementById('otherPaymentToggle').addEventListener('click', function() {
+  this.style.display = 'none';
+  document.querySelectorAll('.other-payment').forEach(el => el.style.display = 'flex');
+});
+
+// Point relais : la recherche se lance toute seule dès que le code postal et la ville sont remplis,
+// plus besoin de cliquer sur « Chercher un point relais » (le bouton reste là pour relancer).
+let lastRelaySearch = '';
+function autoSearchRelay() {
+  const shipping = document.querySelector('input[name="shipping"]:checked').value;
+  const cp = document.getElementById('addrCp').value.trim();
+  const ville = document.getElementById('addrVille').value.trim();
+  if (shipping !== 'relais' || !/^\d{5}$/.test(cp) || !ville) return;
+  const key = cp + '|' + ville.toLowerCase();
+  if (key === lastRelaySearch) return;
+  lastRelaySearch = key;
+  document.getElementById('searchRelayBtn').click();
+}
+['addrCp', 'addrVille'].forEach(id => document.getElementById(id).addEventListener('change', autoSearchRelay));
+document.querySelectorAll('input[name="shipping"]').forEach(r => r.addEventListener('change', autoSearchRelay));
+
 function updatePaymentNotes() {
   const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
   document.getElementById('chequeNote').style.display = paymentMethod === 'cheque' ? 'block' : 'none';
@@ -1199,9 +1321,10 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
       ? "Envoyez votre chèque à l'ordre de GAEC Char'Algue, 458 Rue de la Grande Terre, 38660 Le Touvet."
       : 'Le RIB du GAEC Char\'Algue vous a été envoyé par email pour effectuer votre virement.';
     document.getElementById('manualOrderSuccess').innerHTML =
-      `<strong>Commande n°${data.numeroCommande} enregistrée !</strong><br>${instructions}<br>Un email récapitulatif vient de vous être envoyé.`;
+      `<strong>Commande n°${data.numeroCommande} enregistrée !</strong><br>${instructions}<br>Un email récapitulatif vient de vous être envoyé.` +
+      (data.codeMerci ? thanksCodeBoxHtml(data.codeMerci) : '');
     document.getElementById('manualOrderSuccess').style.display = 'block';
-    document.querySelectorAll('.address-form, .promo-row, .promo-message, .cart-totals, .cart-total-final, #paymentOptions, #checkoutBtn, #checkoutNote, .shipping-options, .pickup-note').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.address-form, .promo-row, .promo-message, .cart-totals, .cart-total-final, #paymentOptions, #checkoutBtn, #checkoutNote, .shipping-options, .pickup-note, .link-toggle, .free-ship-progress, .cgv-check, #backToCartBtn, #accountSection, #cartSteps, .address-form-title').forEach(el => el.style.display = 'none');
     document.getElementById('cartItems').innerHTML = '';
     document.getElementById('cartCount').textContent = '0';
     cart = [];
@@ -1380,7 +1503,7 @@ function renderAccountSection() {
   }
 
   el.innerHTML = `
-    <button type="button" class="account-toggle" id="accountToggleBtn">Vous avez un compte, ou voulez en créer un (accès aux codes promo) ?</button>
+    <button type="button" class="account-toggle" id="accountToggleBtn">Déjà client ? Se connecter (facultatif)</button>
     <div class="account-forms" id="accountForms" style="display:none;">
       <div class="account-tabs">
         <button type="button" class="account-tab active" data-tab="login">Se connecter</button>

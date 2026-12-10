@@ -11,7 +11,7 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer } = require('./_customers');
-const { getPromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
+const { resolvePromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
 
 const SITE_URL = process.env.SITE_URL || 'https://www.spirulinedechartreuse.com';
 
@@ -45,13 +45,15 @@ module.exports = async (req, res) => {
     // Deux types possibles : réduction en % sur le panier (jamais sur la livraison), ou livraison offerte.
     let codePercentOff = 0;
     let codeFreeShipping = false;
+    let thanksCodeUsed = '';
     if (promoCode) {
-      const promo = getPromoCode(promoCode);
+      const promo = await resolvePromoCode(promoCode);
       if (!promo) {
         return res.status(400).json({ error: 'Code promo invalide' });
       }
       if (promo.type === 'percent') {
         codePercentOff = promo.percentOff;
+        if (promo.isThanks) thanksCodeUsed = promo.code;
       } else if (promo.type === 'freeShipping') {
         codeFreeShipping = true;
       }
@@ -60,6 +62,8 @@ module.exports = async (req, res) => {
     // On ne cumule pas deux réductions en % : on applique la plus avantageuse des deux (auto vs code).
     // La livraison offerte par code s'ajoute en plus, puisqu'elle porte sur un montant différent (le port, pas le panier).
     const promoPercentOff = Math.max(autoPercentOff, codePercentOff);
+    // Le code « merci » n'est consommé que s'il sert vraiment (pas si la réduction 1ère commande l'emporte).
+    if (codePercentOff <= autoPercentOff) thanksCodeUsed = '';
 
     const shippingKey = SHIPPING_RATES.hasOwnProperty(shipping) ? shipping : 'relais';
 
@@ -130,7 +134,8 @@ module.exports = async (req, res) => {
       // selon l'appareil et le pays du client, sans avoir à les lister ici.
       line_items,
       customer_email: address.email,
-      success_url: `${SITE_URL}/commander.html?paiement=succes`,
+      // session_id permet à la page de remerciement d'afficher le code -10 % pour la prochaine commande.
+      success_url: `${SITE_URL}/commander.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/commander.html?paiement=annule`,
       // Métadonnées relues par /api/stripe-webhook.js pour transférer automatiquement la commande
       // vers Boxtal/La Poste Pro (en "à traiter", sans générer le bon de livraison automatiquement)
@@ -152,6 +157,7 @@ module.exports = async (req, res) => {
         sous_total_eur: subtotal.toFixed(2),
         frais_livraison_eur: shippingCost.toFixed(2),
         compte_client: loggedInEmail || '',
+        code_merci_utilise: thanksCodeUsed,
         adresse: JSON.stringify(address),
         panier: JSON.stringify(items.map(i => ({ p: i.productId, v: i.variantIndex, q: parseInt(i.quantity, 10) }))),
       },

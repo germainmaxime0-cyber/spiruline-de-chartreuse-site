@@ -6,7 +6,8 @@
 const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer, markCustomerOrdered } = require('./_customers');
-const { getPromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
+const { resolvePromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
+const { getOrCreateThanksCode, markThanksCodeUsed } = require('./_thanks-code');
 const { saveOrder, generateOrderNumber } = require('./_orders');
 const { sendEmail, businessEmail } = require('./_mailer');
 const { customerRecapHtml, businessRecapHtml } = require('./_order-email');
@@ -42,19 +43,22 @@ module.exports = async (req, res) => {
 
     let codePercentOff = 0;
     let codeFreeShipping = false;
+    let thanksCodeUsed = '';
     if (promoCode) {
-      const promo = getPromoCode(promoCode);
+      const promo = await resolvePromoCode(promoCode);
       if (!promo) {
         return res.status(400).json({ error: 'Code promo invalide' });
       }
       if (promo.type === 'percent') {
         codePercentOff = promo.percentOff;
+        if (promo.isThanks) thanksCodeUsed = promo.code;
       } else if (promo.type === 'freeShipping') {
         codeFreeShipping = true;
       }
     }
 
     const promoPercentOff = Math.max(autoPercentOff, codePercentOff);
+    if (codePercentOff <= autoPercentOff) thanksCodeUsed = '';
 
     const shippingKey = SHIPPING_RATES.hasOwnProperty(shipping) ? shipping : 'relais';
 
@@ -124,6 +128,15 @@ module.exports = async (req, res) => {
       boxtal: null,
     };
 
+    // Code -10 % pour la prochaine commande, affiché tout de suite et rappelé dans l'email.
+    // Ne doit jamais bloquer la commande si le stockage a un souci.
+    try {
+      if (thanksCodeUsed) await markThanksCodeUsed(thanksCodeUsed, order.id);
+      order.codeMerci = await getOrCreateThanksCode(order.id);
+    } catch (thanksErr) {
+      console.error('Code merci indisponible pour', order.id, thanksErr);
+    }
+
     await saveOrder(order);
 
     if (loggedInEmail) {
@@ -137,7 +150,7 @@ module.exports = async (req, res) => {
       console.error('Échec de l\'envoi des emails de récapitulatif de commande', order.id, emailErr);
     }
 
-    return res.status(200).json({ numeroCommande: order.numeroCommande, modePaiement: order.modePaiement });
+    return res.status(200).json({ numeroCommande: order.numeroCommande, modePaiement: order.modePaiement, codeMerci: order.codeMerci || null });
   } catch (err) {
     console.error('Erreur création commande manuelle :', err);
     return res.status(500).json({ error: 'Erreur serveur' });
