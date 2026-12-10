@@ -37,4 +37,5 @@
 - Email : contact@spirulinedechartreuse.com
 
 ## À ne pas indexer
-- [Blog](https://www.spirulinedechartreuse.com/blog.html) : page en construction, contenu non représentatif pour l'instant
+- [Blog](https://www.spirulinedechartreuse.com/blog.html) : conseils de producteurs, publiés au fur et à mesure
+- [Comment prendre la spiruline ?](https://www.spirulinedechartreuse.com/comment-prendre-spiruline.html) : dose (3 à 5 g par jour), montée progressive, moment de prise, durée de cure, précautions
