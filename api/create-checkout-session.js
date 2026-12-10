@@ -11,6 +11,7 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer } = require('./_customers');
+const { isFirstOrderEligible } = require('./_first-order');
 const { getPromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
 
 const SITE_URL = process.env.SITE_URL || 'https://www.spirulinedechartreuse.com';
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
     let autoPercentOff = 0;
     if (loggedInEmail) {
       const customer = await getCustomer(loggedInEmail);
-      if (customer && !customer.hasOrdered) {
+      if (await isFirstOrderEligible(customer, address)) {
         autoPercentOff = FIRST_ORDER_DISCOUNT_PERCENT;
       }
     }

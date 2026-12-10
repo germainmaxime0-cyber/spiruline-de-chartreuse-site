@@ -6,6 +6,7 @@
 const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer, markCustomerOrdered } = require('./_customers');
+const { isFirstOrderEligible, recordOrderFingerprints } = require('./_first-order');
 const { getPromoCode, FIRST_ORDER_DISCOUNT_PERCENT } = require('./_promo');
 const { saveOrder, generateOrderNumber } = require('./_orders');
 const { sendEmail, businessEmail } = require('./_mailer');
@@ -35,7 +36,7 @@ module.exports = async (req, res) => {
     let autoPercentOff = 0;
     if (loggedInEmail) {
       const customer = await getCustomer(loggedInEmail);
-      if (customer && !customer.hasOrdered) {
+      if (await isFirstOrderEligible(customer, address)) {
         autoPercentOff = FIRST_ORDER_DISCOUNT_PERCENT;
       }
     }
@@ -125,6 +126,12 @@ module.exports = async (req, res) => {
     };
 
     await saveOrder(order);
+
+    try {
+      await recordOrderFingerprints(order);
+    } catch (fpErr) {
+      console.error('Empreintes 1re commande non enregistrées pour', order.id, fpErr);
+    }
 
     if (loggedInEmail) {
       await markCustomerOrdered(loggedInEmail);

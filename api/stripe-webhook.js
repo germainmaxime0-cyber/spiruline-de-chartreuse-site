@@ -14,6 +14,7 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const { CATALOG } = require('./_catalog');
 const { saveOrder, generateOrderNumber } = require('./_orders');
 const { markCustomerOrdered } = require('./_customers');
+const { recordOrderFingerprints } = require('./_first-order');
 const { sendEmail, businessEmail } = require('./_mailer');
 const { customerRecapHtml, businessRecapHtml } = require('./_order-email');
 
@@ -50,6 +51,11 @@ module.exports = async (req, res) => {
       const fullSession = await stripe.checkout.sessions.retrieve(session.id);
       const order = await buildOrder(fullSession);
       await saveOrder(order);
+      try {
+        await recordOrderFingerprints(order);
+      } catch (fpErr) {
+        console.error('Empreintes 1re commande non enregistrées pour', session.id, fpErr);
+      }
       const customerEmail = fullSession.metadata && fullSession.metadata.compte_client;
       if (customerEmail) {
         await markCustomerOrdered(customerEmail);
