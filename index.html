@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Spiruline de Chartreuse &mdash; Vitalit&eacute; des Alpes</title>
-<meta name="description" content="Producteurs artisanaux de spiruline bio au pied du massif de la Chartreuse, Is&egrave;re. Vente directe, paillettes, comprim&eacute;s, poudre.">
+<title>Spiruline bio de Chartreuse – Producteur au Touvet (Isère)</title>
+<meta name="description" content="Producteurs de spiruline bio au Touvet, au pied de la Chartreuse, à 30 min de Grenoble et Chambéry. Paillettes, poudre et comprimés en vente directe.">
 <link rel="canonical" href="https://www.spirulinedechartreuse.com/index.html">
 <link rel="icon" type="image/png" href="images/logo.png">
 
 <!-- Open Graph (partage Facebook / Instagram / WhatsApp) -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Spiruline de Chartreuse &mdash; Vitalit&eacute; des Alpes">
-<meta property="og:description" content="Producteurs artisanaux de spiruline bio au pied du massif de la Chartreuse, Is&egrave;re. Vente directe, paillettes, comprim&eacute;s, poudre.">
+<meta property="og:title" content="Spiruline bio de Chartreuse – Producteur au Touvet (Isère)">
+<meta property="og:description" content="Producteurs de spiruline bio au Touvet, au pied de la Chartreuse, à 30 min de Grenoble et Chambéry. Paillettes, poudre et comprimés en vente directe.">
 <meta property="og:image" content="https://www.spirulinedechartreuse.com/images/hero-produits.jpg">
 <meta property="og:image:width" content="900">
 <meta property="og:image:height" content="600">
@@ -268,19 +268,71 @@ a{text-decoration:none;}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "GAEC Char'Algue &mdash; Spiruline de Chartreuse",
-  "image": "https://www.spirulinedechartreuse.com/images/hero-maxime-renaud-bassins.jpg",
+  "@type": [
+    "LocalBusiness",
+    "Store"
+  ],
+  "@id": "https://www.spirulinedechartreuse.com/#entreprise",
+  "name": "Spiruline de Chartreuse",
+  "legalName": "GAEC Char'Algue",
+  "description": "Ferme de spiruline artisanale certifiée bio au Touvet (Isère), au pied du massif de la Chartreuse. Vente directe de spiruline en paillettes, poudre et comprimés.",
   "url": "https://www.spirulinedechartreuse.com/",
+  "logo": "https://www.spirulinedechartreuse.com/images/logo.png",
+  "image": [
+    "https://www.spirulinedechartreuse.com/images/hero-maxime-renaud-bassins.jpg",
+    "https://www.spirulinedechartreuse.com/images/ferme-batiment.jpg"
+  ],
   "telephone": "+33659799633",
   "email": "contact@spirulinedechartreuse.com",
+  "priceRange": "16 € – 340 €",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "458 Rue de la Grande Terre",
     "addressLocality": "Le Touvet",
     "postalCode": "38660",
+    "addressRegion": "Isère",
     "addressCountry": "FR"
   },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 45.359885,
+    "longitude": 5.960683
+  },
+  "hasMap": "https://www.google.com/maps?q=45.359885,5.960683",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "https://schema.org/Wednesday",
+      "opens": "16:00",
+      "closes": "18:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "https://schema.org/Saturday",
+      "opens": "09:30",
+      "closes": "12:30"
+    }
+  ],
+  "areaServed": [
+    "Le Touvet",
+    "Grésivaudan",
+    "Chartreuse",
+    "Grenoble",
+    "Chambéry",
+    "Isère",
+    "Savoie",
+    "France"
+  ],
+  "founder": [
+    {
+      "@type": "Person",
+      "name": "Maxime Germain"
+    },
+    {
+      "@type": "Person",
+      "name": "Renaud Stalinski"
+    }
+  ],
   "sameAs": [
     "https://www.facebook.com/p/Spiruline-de-chartreuse-100051054500871/",
     "https://www.instagram.com/spiruline_de_chartreuse/"
@@ -296,7 +348,8 @@ a{text-decoration:none;}
       "name": "Spiruline en paillettes",
       "image": "https://www.spirulinedechartreuse.com/images/produit-paillettes.jpg",
       "description": "Spiruline bio déshydratée à basse température, en paillettes.",
-      "brand": "Spiruline de Chartreuse",
+      "brand": {"@type": "Brand", "name": "Spiruline de Chartreuse"},
+      "manufacturer": {"@id": "https://www.spirulinedechartreuse.com/#entreprise"},
       "offers": {
         "@type": "Offer",
         "url": "https://www.spirulinedechartreuse.com/commander.html",
@@ -310,7 +363,8 @@ a{text-decoration:none;}
       "name": "Spiruline en comprimés",
       "image": "https://www.spirulinedechartreuse.com/images/produit-comprimes.jpg",
       "description": "Spiruline bio en comprimés, dosage précis pour une cure quotidienne.",
-      "brand": "Spiruline de Chartreuse",
+      "brand": {"@type": "Brand", "name": "Spiruline de Chartreuse"},
+      "manufacturer": {"@id": "https://www.spirulinedechartreuse.com/#entreprise"},
       "offers": {
         "@type": "Offer",
         "url": "https://www.spirulinedechartreuse.com/commander.html",
@@ -324,7 +378,8 @@ a{text-decoration:none;}
       "name": "Spiruline en poudre",
       "image": "https://www.spirulinedechartreuse.com/images/produit-poudre.jpg",
       "description": "Spiruline bio en poudre fine, se dissout facilement dans l'eau et les jus.",
-      "brand": "Spiruline de Chartreuse",
+      "brand": {"@type": "Brand", "name": "Spiruline de Chartreuse"},
+      "manufacturer": {"@id": "https://www.spirulinedechartreuse.com/#entreprise"},
       "offers": {
         "@type": "Offer",
         "url": "https://www.spirulinedechartreuse.com/commander.html",
