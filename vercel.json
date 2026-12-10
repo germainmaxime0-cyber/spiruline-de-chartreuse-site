@@ -1,10 +1,89 @@
 {
   "redirects": [
-    { "source": "/boutique(/.*)?", "destination": "/commander.html", "permanent": true },
-    { "source": "/point-de-vente(/.*)?", "destination": "/contact.html#points-de-vente", "permanent": true },
-    { "source": "/la-culture(/.*)?", "destination": "/notre-spiruline.html#recolte", "permanent": true },
-    { "source": "/laspiruline(/.*)?", "destination": "/spiruline.html", "permanent": true },
-    { "source": "/comment-la-consommer(/.*)?", "destination": "/spiruline.html#mode-emploi", "permanent": true },
-    { "source": "/2018/01/16/gresivaudan(/.*)?", "destination": "/", "permanent": true }
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/boutique(/.*)?",
+      "destination": "/commander.html",
+      "permanent": true
+    },
+    {
+      "source": "/point-de-vente(/.*)?",
+      "destination": "/contact.html#points-de-vente",
+      "permanent": true
+    },
+    {
+      "source": "/la-culture(/.*)?",
+      "destination": "/notre-spiruline.html#recolte",
+      "permanent": true
+    },
+    {
+      "source": "/laspiruline(/.*)?",
+      "destination": "/spiruline.html",
+      "permanent": true
+    },
+    {
+      "source": "/comment-la-consommer(/.*)?",
+      "destination": "/spiruline.html#mode-emploi",
+      "permanent": true
+    },
+    {
+      "source": "/2018/01/16/gresivaudan(/.*)?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/category/recettes(/.*)?",
+      "destination": "/blog.html",
+      "permanent": true
+    },
+    {
+      "source": "/category/accueil/nos-engagements(/.*)?",
+      "destination": "/notre-spiruline.html",
+      "permanent": true
+    },
+    {
+      "source": "/category/accueil(/.*)?",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:year(20\\d\\d)/:rest*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/category/:rest*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/wp-login.php",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/xmlrpc.php",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/feed/:rest*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/(wp-admin|wp-content|wp-includes)/:rest*",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/:slug(.*(?:casino|bonus|slot|bingo|craps|roulette|baccarat|blackjack|keno|jackpot|machines-|poker|free-spins|pile-ou-face|numero-chance|num%C3%A9ro-chance).*)",
+      "destination": "/api/gone"
+    }
   ]
 }

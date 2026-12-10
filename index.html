@@ -22,8 +22,9 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;500;700&family=Merriweather:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="images/hero-maxime-renaud-bassins.jpg" fetchpriority="high">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;500;700&family=Merriweather:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;500;700&family=Merriweather:ital,wght@0,400;1,400&display=swap"></noscript>
+<link rel="preload" as="image" type="image/webp" imagesrcset="images/hero-maxime-renaud-bassins-800.webp 800w, images/hero-maxime-renaud-bassins-1200.webp 1200w, images/hero-maxime-renaud-bassins-1600.webp 1600w" imagesizes="(max-width:480px) 660px, 100vw" fetchpriority="high">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 em{font-style:normal;}
@@ -81,6 +82,7 @@ a{text-decoration:none;}
 .slider{position:relative;height:580px;overflow:hidden;}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 0.9s ease,visibility 0s linear 0.9s;visibility:hidden;pointer-events:none;}
 .slide.active{opacity:1;visibility:visible;pointer-events:auto;z-index:1;transition:opacity 0.9s ease;}
+.slide picture{display:contents;}
 .slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
 .slide-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1) 0%,rgba(0,0,0,0.65) 100%);}
 .slide-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;}
@@ -465,7 +467,7 @@ a{text-decoration:none;}
 <section class="slider" id="main-content">
   <h1 class="sr-only">Spiruline de Chartreuse &mdash; Producteur artisanal de spiruline bio en Is&egrave;re</h1>
   <div class="slide active">
-    <img src="images/hero-maxime-renaud-bassins.jpg" width="1600" height="1067" alt="Maxime et Renaud devant les bassins" style="object-position:78% 28%;" fetchpriority="high">
+    <picture><source type="image/webp" srcset="images/hero-maxime-renaud-bassins-800.webp 800w, images/hero-maxime-renaud-bassins-1200.webp 1200w, images/hero-maxime-renaud-bassins-1600.webp 1600w" sizes="(max-width:480px) 660px, 100vw"><img src="images/hero-maxime-renaud-bassins.jpg" width="1600" height="1067" alt="Maxime et Renaud devant les bassins" style="object-position:78% 28%;" fetchpriority="high"></picture>
     <div class="slide-overlay"></div>
     <div class="slide-content">
       <p class="slide-title">Spiruline bio,<br>r&eacute;colt&eacute;e <em>&agrave; la ferme</em></p>
@@ -480,7 +482,7 @@ a{text-decoration:none;}
     </div>
   </div>
   <div class="slide">
-    <img src="images/hero-ferme-chartreuse.jpg" width="1600" height="1064" alt="La ferme avec la Chartreuse" loading="lazy">
+    <picture><source type="image/webp" srcset="images/hero-ferme-chartreuse-800.webp 800w, images/hero-ferme-chartreuse-1200.webp 1200w, images/hero-ferme-chartreuse-1600.webp 1600w" sizes="(max-width:480px) 660px, 100vw"><img src="images/hero-ferme-chartreuse.jpg" width="1600" height="1064" alt="La ferme avec la Chartreuse" loading="lazy"></picture>
     <div class="slide-overlay"></div>
     <div class="slide-content">
       <p class="slide-title">Au pied<br>de la <em>Chartreuse</em></p>
