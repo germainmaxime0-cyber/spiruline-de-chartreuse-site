@@ -10,7 +10,7 @@ function welcomeEmailHtml(customer) {
     <p>Bonjour ${customer.prenom},</p>
     <p>Votre compte sur <strong>Spiruline de Chartreuse</strong> a bien été créé — merci de votre confiance !</p>
     <p>Vous n'aurez plus besoin de ressaisir votre adresse à vos prochaines commandes, et vous bénéficiez de
-    <strong>-10% automatiquement sur votre toute première commande</strong>, sans code à saisir (offre valable une fois par foyer).</p>
+    <strong>-10% automatiquement sur votre toute première commande</strong>, sans code à saisir.</p>
     <p>À bientôt,<br>L'équipe Spiruline de Chartreuse</p>
   `;
 }
