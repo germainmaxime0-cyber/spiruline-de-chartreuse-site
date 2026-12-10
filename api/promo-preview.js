@@ -2,7 +2,7 @@
 // Ne fait AUCUNE confiance à cet aperçu pour le calcul final : create-checkout-session.js et
 // create-manual-order.js revalident toujours le code et recalculent le montant côté serveur.
 
-const { resolvePromoCode } = require('./_promo');
+const { getPromoCode } = require('./_promo');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   }
 
   const code = req.query && req.query.code;
-  const promo = await resolvePromoCode(code);
+  const promo = getPromoCode(code);
   if (!promo) {
     return res.status(200).json({ valid: false });
   }

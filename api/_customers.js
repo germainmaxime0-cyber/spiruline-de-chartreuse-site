@@ -3,6 +3,7 @@
 
 const crypto = require('crypto');
 const { kv } = require('@vercel/kv');
+const { normEmail } = require('./_first-order');
 
 const customerKey = (email) => `customer:${email.trim().toLowerCase()}`;
 
@@ -25,9 +26,14 @@ async function getCustomer(email) {
   return kv.get(customerKey(email));
 }
 
+// Variante d'email (ex. jean.dupont@gmail.com et jeandupont+2@gmail.com) ramenée à une seule
+// adresse : on refuse un 2e compte pour la même boîte mail (voir _first-order.js).
+const customerNormKey = (email) => `customer-norm:${normEmail(email)}`;
+
 async function createCustomer(email, password, profile) {
   const existing = await getCustomer(email);
   if (existing) return null;
+  if (normEmail(email) && await kv.get(customerNormKey(email))) return null;
   const customer = {
     email: email.trim().toLowerCase(),
     passwordHash: hashPassword(password),
@@ -42,6 +48,7 @@ async function createCustomer(email, password, profile) {
     pays: profile.pays || 'FR',
   };
   await kv.set(customerKey(email), customer);
+  if (normEmail(email)) await kv.set(customerNormKey(email), customer.email);
   return customer;
 }
 

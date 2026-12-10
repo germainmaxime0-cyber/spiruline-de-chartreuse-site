@@ -12,8 +12,6 @@
 // séparément par FIRST_ORDER_DISCOUNT_PERCENT, appliquée directement dans create-checkout-session.js
 // et create-manual-order.js (même règle : jamais sur la livraison).
 
-const { getValidThanksCode } = require('./_thanks-code');
-
 const PROMO_CODES = {
   TRAILER: { type: 'percent', percentOff: 10 },
   SPIRULINE: { type: 'freeShipping' },
@@ -27,17 +25,4 @@ function getPromoCode(code) {
   return PROMO_CODES[code.trim().toUpperCase()] || null;
 }
 
-// Comme getPromoCode, mais reconnaît aussi les codes « merci » personnels (MERCI-XXXXXX, -10 %,
-// une seule utilisation) donnés après chaque commande : voir _thanks-code.js.
-// Renvoie aussi le code normalisé (majuscules) et s'il s'agit d'un code « merci ».
-async function resolvePromoCode(code) {
-  if (!code) return null;
-  const normalized = code.trim().toUpperCase();
-  const fixed = PROMO_CODES[normalized];
-  if (fixed) return { ...fixed, code: normalized, isThanks: false };
-  const thanks = await getValidThanksCode(normalized);
-  if (thanks) return { type: 'percent', percentOff: thanks.percentOff, code: normalized, isThanks: true };
-  return null;
-}
-
-module.exports = { getPromoCode, resolvePromoCode, FIRST_ORDER_DISCOUNT_PERCENT };
+module.exports = { getPromoCode, FIRST_ORDER_DISCOUNT_PERCENT };

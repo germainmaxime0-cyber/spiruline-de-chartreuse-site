@@ -202,10 +202,6 @@ a{text-decoration:none;}
 .free-ship-bar div{height:100%;background:#0E7C74;border-radius:4px;transition:width 0.3s ease;}
 .free-ship-progress.done{background:#E3F5F3;color:#0E7C74;font-weight:700;}
 .link-toggle{background:none;border:none;color:#0E7C74;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-family:'Lato',sans-serif;margin:0.2rem 0 0.6rem;}
-.thanks-code-box{margin:0.8rem auto 0;max-width:460px;background:white;border:2px dashed #0E7C74;border-radius:12px;padding:12px 14px;font-weight:400;color:#2d2d2d;}
-.thanks-code-box .code{display:inline-block;font-size:20px;font-weight:700;letter-spacing:2px;color:#0E7C74;margin:6px 8px 4px 0;}
-.thanks-code-box button{background:#0E7C74;color:white;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;}
-.thanks-code-box small{display:block;color:#777;font-size:11px;}
 .shipping-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;}
 .shipping-option{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 0.9rem;border:1px solid #e0d8cc;border-radius:10px;font-size:13px;cursor:pointer;}
 .shipping-option input{accent-color:#0E7C74;}
@@ -858,13 +854,6 @@ function saveCart(cart) {
 
 let cart = loadCart();
 
-function thanksCodeBoxHtml(code) {
-  const safe = String(code).replace(/[^A-Z0-9-]/g, '');
-  return `<div class="thanks-code-box">Pour vous remercier&nbsp;: <strong>-10&nbsp;% sur votre prochaine commande</strong><br>` +
-    `<span class="code">${safe}</span><button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safe}').then(() => { this.textContent = 'Copié ✓'; })">Copier</button>` +
-    `<small>Valable une fois pendant un an, à saisir dans le panier (« Vous avez un code promo ? »). Il est aussi dans votre email.</small></div>`;
-}
-
 // Retour depuis Stripe (succès ou annulation du paiement par carte) : on informe le client
 // directement sur la page, puisqu'il n'y a sinon aucune confirmation visible après redirection.
 (function handlePaymentReturn() {
@@ -879,14 +868,6 @@ function thanksCodeBoxHtml(code) {
     banner.style.display = 'block';
     cart = [];
     saveCart(cart);
-    // Code -10 % pour la prochaine commande (aussi envoyé dans l'email de confirmation).
-    const sessionId = params.get('session_id');
-    if (sessionId) {
-      fetch('/api/thanks-code?session_id=' + encodeURIComponent(sessionId))
-        .then(r => r.json())
-        .then(data => { if (data.code) banner.insertAdjacentHTML('beforeend', thanksCodeBoxHtml(data.code)); })
-        .catch(() => {});
-    }
   } else if (paiement === 'annule') {
     banner.textContent = 'Paiement annulé — votre panier a été conservé, vous pouvez réessayer quand vous le souhaitez.';
     banner.className = 'payment-banner cancel';
@@ -895,7 +876,6 @@ function thanksCodeBoxHtml(code) {
 
   const url = new URL(window.location.href);
   url.searchParams.delete('paiement');
-  url.searchParams.delete('session_id');
   window.history.replaceState({}, '', url);
 })();
 
@@ -1321,8 +1301,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
       ? "Envoyez votre chèque à l'ordre de GAEC Char'Algue, 458 Rue de la Grande Terre, 38660 Le Touvet."
       : 'Le RIB du GAEC Char\'Algue vous a été envoyé par email pour effectuer votre virement.';
     document.getElementById('manualOrderSuccess').innerHTML =
-      `<strong>Commande n°${data.numeroCommande} enregistrée !</strong><br>${instructions}<br>Un email récapitulatif vient de vous être envoyé.` +
-      (data.codeMerci ? thanksCodeBoxHtml(data.codeMerci) : '');
+      `<strong>Commande n°${data.numeroCommande} enregistrée !</strong><br>${instructions}<br>Un email récapitulatif vient de vous être envoyé.`;
     document.getElementById('manualOrderSuccess').style.display = 'block';
     document.querySelectorAll('.address-form, .promo-row, .promo-message, .cart-totals, .cart-total-final, #paymentOptions, #checkoutBtn, #checkoutNote, .shipping-options, .pickup-note, .link-toggle, .free-ship-progress, .cgv-check, #backToCartBtn, #accountSection, #cartSteps, .address-form-title').forEach(el => el.style.display = 'none');
     document.getElementById('cartItems').innerHTML = '';
