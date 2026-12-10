@@ -89,6 +89,11 @@ a{text-decoration:none;}
 .slide-content p{font-family:'Merriweather',serif;font-size:16px;font-weight:400;color:white;max-width:540px;line-height:1.8;margin-bottom:2rem;text-shadow:0 1px 10px rgba(0,0,0,0.6);}
 .slide-btn{background:#159389;color:white;padding:14px 34px;border-radius:25px;font-size:15px;font-weight:700;display:inline-block;transition:all 0.2s;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
 .slide-btn:hover{background:#094A42;}
+.slide-btns{display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;}
+.slide-btn-alt{background:rgba(255,255,255,0.12);border:2px solid white;padding:12px 30px;backdrop-filter:blur(4px);}
+.slide-btn-alt:hover{background:white;color:#094A42;}
+.slide-proofs{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.2rem;margin-top:1.4rem;padding:0;color:white;font-size:13px;font-weight:600;letter-spacing:0.03em;text-shadow:0 1px 8px rgba(0,0,0,0.7);}
+.slide-proofs li::before{content:"\2713";color:#7FDDD3;margin-right:0.4rem;}
 .slider-dots{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10;}
 .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.45);cursor:pointer;border:none;transition:background 0.3s;padding:0;}
 .dot.active{background:white;}
@@ -235,11 +240,14 @@ a{text-decoration:none;}
   .nav-lw img.nav-logo{height:52px;}
   .nav-brand{font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .nav-brand-sub{display:none;}
-  .slider{height:360px;}
+  .slider{height:440px;}
   .slide-content{padding:1.2rem 3.75rem;}
   .slide-content h1,.slide-content .slide-title{font-size:30px;margin-bottom:0.7rem;}
   .slide-content p{font-size:14px;max-width:100%;margin-bottom:1.4rem;}
   .slide-btn{padding:12px 22px;font-size:14px;}
+  .slide-btn-alt{padding:10px 20px;}
+  .slide-btns{gap:0.5rem;}
+  .slide-proofs{display:none;}
   .slider-prev,.slider-next{width:34px;height:34px;font-size:17px;}
   .bandeau{padding:1rem 1.2rem;gap:0.7rem;flex-direction:column;align-items:flex-start;}
   .band-item{font-size:13px;}
@@ -459,9 +467,15 @@ a{text-decoration:none;}
     <img src="images/hero-maxime-renaud-bassins.jpg" width="1600" height="1067" alt="Maxime et Renaud devant les bassins" style="object-position:78% 28%;" fetchpriority="high">
     <div class="slide-overlay"></div>
     <div class="slide-content">
-      <p class="slide-title">La <em>Vitalit&eacute;</em><br>des Alpes</p>
-      <p>Une ferme de spiruline artisanale au pied du massif de la Chartreuse, &agrave; 30 minutes de Grenoble et Chamb&eacute;ry.</p>
-      <a class="slide-btn" href="commander.html">D&eacute;couvrir nos produits</a>
+      <p class="slide-title">Spiruline bio,<br>r&eacute;colt&eacute;e <em>&agrave; la ferme</em></p>
+      <p>Une spiruline paysanne, de la r&eacute;colte au sachet, sur notre ferme au Touvet. S&eacute;ch&eacute;e &agrave; 40&nbsp;&deg;C maximum et analys&eacute;e chaque ann&eacute;e par un laboratoire accr&eacute;dit&eacute;.</p>
+      <div class="slide-btns">
+        <a class="slide-btn" href="commander.html">Voir les produits</a>
+        <a class="slide-btn slide-btn-alt" href="notre-spiruline.html#recolte">Comment on la produit</a>
+      </div>
+      <ul class="slide-proofs">
+        <li>Bio AB</li><li>Faite &agrave; la main</li><li>Analyses en laboratoire</li><li>Exp&eacute;dition sous 48h</li>
+      </ul>
     </div>
   </div>
   <div class="slide">
@@ -486,7 +500,7 @@ a{text-decoration:none;}
     <img src="images/hero-recolte-artisanale.jpg" width="900" height="600" alt="R&eacute;colte artisanale" loading="lazy">
     <div class="slide-overlay"></div>
     <div class="slide-content">
-      <p class="slide-title">Une r&eacute;colte<br><em>artisanale</em><br>chaque matin</p>
+      <p class="slide-title">Une r&eacute;colte<br><em>artisanale</em></p>
       <p>&Agrave; la main, dans le respect du vivant, pour vous offrir une spiruline au sommet de sa fra&icirc;cheur.</p>
       <a class="slide-btn" href="notre-spiruline.html#recolte">La r&eacute;colte</a>
     </div>
@@ -614,7 +628,7 @@ a{text-decoration:none;}
     <div class="engage-card">
       <div class="engage-icon"><svg width="28" height="28" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-2-2v0a2 2 0 00-2 2v0"/><path d="M14 10V4a2 2 0 00-2-2v0a2 2 0 00-2 2v2"/><path d="M10 10.5V6a2 2 0 00-2-2v0a2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 114 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 012.83-2.82L7 15"/></svg></div>
       <h3 class="engage-title">R&eacute;colte artisanale</h3>
-      <p class="engage-desc">R&eacute;colt&eacute;e &agrave; la main chaque matin, s&eacute;ch&eacute;e &agrave; basse temp&eacute;rature. Chaque &eacute;tape ma&icirc;tris&eacute;e sur place.</p>
+      <p class="engage-desc">R&eacute;colt&eacute;e &agrave; la main, s&eacute;ch&eacute;e &agrave; basse temp&eacute;rature. Chaque &eacute;tape ma&icirc;tris&eacute;e sur place.</p>
     </div>
     <div class="engage-card">
       <div class="engage-icon"><svg width="28" height="28" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 9l10 6 10-6-10-6z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>
