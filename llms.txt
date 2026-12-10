@@ -15,7 +15,7 @@
 - Expédition sous 48h après validation de la commande
 
 ## Pages principales
-- [Accueil](https://www.spirulinedechartreuse.com/index.html)
+- [Accueil](https://www.spirulinedechartreuse.com/)
 - [La spiruline](https://www.spirulinedechartreuse.com/spiruline.html) : histoire, bienfaits, mode d'emploi, précautions, FAQ
 - [Notre spiruline](https://www.spirulinedechartreuse.com/notre-spiruline.html) : la récolte, la ferme, ce qui nous distingue
 - [Visites de la ferme](https://www.spirulinedechartreuse.com/visites.html) : visite libre, visite de groupe, portes ouvertes
