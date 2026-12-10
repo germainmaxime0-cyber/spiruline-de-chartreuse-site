@@ -355,7 +355,7 @@ a{text-decoration:none;}
     <span>Exp&eacute;dition sous 48h</span>
     <span>Livraison offerte d&egrave;s 100&nbsp;&euro;</span>
   </div>
-  <p class="hero-promo-note"><img src="images/icone-promo.png" width="320" height="320" alt="" loading="lazy"> <strong>-10%</strong> sur votre premi&egrave;re commande en cr&eacute;ant un compte gratuit</p>
+  <p class="hero-promo-note"><img src="images/icone-promo.png" width="320" height="320" alt="" loading="lazy"> <strong>-10%</strong> sur votre premi&egrave;re commande en cr&eacute;ant un compte gratuit (une fois par foyer)</p>
 </section>
 
 <section class="shop-section" id="produits">
@@ -1470,7 +1470,9 @@ function renderAccountSection() {
           <option value="other">À une autre adresse (cadeau, etc.)</option>
         </select>
       </div>
-      ${customerState.hasOrdered ? '' : `<p class="auto-discount-note">&#127881; -10% appliqué automatiquement sur votre première commande</p>`}`;
+      ${customerState.hasOrdered
+        ? (customerState.welcomeUsedByHousehold ? `<p class="auto-discount-note" style="color:#777;font-weight:400;">La réduction de bienvenue (-10%, une fois par foyer) a déjà été utilisée avec cet email, ce téléphone ou cette adresse.</p>` : '')
+        : `<p class="auto-discount-note">&#127881; -10% appliqué automatiquement sur votre première commande (une fois par foyer)</p>`}`;
 
     document.getElementById('deliveryChoice').addEventListener('change', applyDeliveryChoice);
 
