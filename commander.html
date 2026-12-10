@@ -117,6 +117,23 @@ a{text-decoration:none;}
 .add-cart-btn:hover{background:#094A42;}
 .add-cart-btn.added{background:#159389;}
 
+.product-card-link{font-size:12px;font-weight:700;color:#0E7C74;text-decoration:underline;margin:-0.4rem 0 0.9rem;}
+.product-card-link:hover{color:#094A42;}
+
+/* QUELLE SPIRULINE CHOISIR */
+.choose{background:white;border-radius:18px;box-shadow:0 2px 16px rgba(0,0,0,0.06);padding:1.8rem 1.8rem 1.5rem;margin-bottom:3rem;}
+.choose-title{font-family:'Playfair Display',serif;font-size:26px;color:#2d2d2d;text-align:center;margin-bottom:0.3rem;font-weight:400;}
+.choose-title em{color:#0E7C74;}
+.choose-lead{text-align:center;font-family:'Merriweather',serif;font-size:13px;color:#777;margin-bottom:1.3rem;}
+.choose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.choose-card{background:#F0EBE0;border-radius:14px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;}
+.choose-card h3{font-family:'Playfair Display',serif;font-size:19px;color:#1a1a1a;margin-bottom:0.2rem;}
+.choose-for{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5FA39C;margin-bottom:0.5rem;}
+.choose-card p.choose-desc{font-size:13px;color:#555;line-height:1.6;margin-bottom:0.8rem;flex:1;}
+.choose-price{font-size:13px;color:#2d2d2d;margin-bottom:0.7rem;}
+.choose-price strong{color:#0E7C74;}
+.choose-card a{align-self:flex-start;font-size:13px;font-weight:700;color:#0E7C74;text-decoration:underline;}
+
 /* PANIER (drawer) */
 .cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:2900;}
 .cart-overlay.open{display:block;}
@@ -235,6 +252,8 @@ a{text-decoration:none;}
   .hero h1{font-size:32px;}
   .shop-section{padding:2rem 1.2rem 1rem;}
   .product-grid{grid-template-columns:1fr 1fr;gap:1rem;}
+  .choose-grid{grid-template-columns:1fr;}
+  .choose{padding:1.3rem 1.1rem;}
   .footer{grid-template-columns:1fr 1fr;gap:1rem;padding:1rem 1.5rem;}
 }
 
@@ -321,6 +340,34 @@ a{text-decoration:none;}
 
 <section class="shop-section" id="produits">
 
+  <div class="choose" id="choisir">
+    <h2 class="choose-title">Quelle spiruline <em>choisir</em>&nbsp;?</h2>
+    <p class="choose-lead">M&ecirc;me spiruline, m&ecirc;me qualit&eacute;. Seule la fa&ccedil;on de la prendre change.</p>
+    <div class="choose-grid">
+      <div class="choose-card">
+        <h3>Paillettes</h3>
+        <p class="choose-for">Pour cuisiner</p>
+        <p class="choose-desc">&Agrave; saupoudrer sur un yaourt, une salade ou dans un smoothie, sans cuisson. Go&ucirc;t doux et l&eacute;g&egrave;rement herbac&eacute;.</p>
+        <p class="choose-price">D&egrave;s <strong>16&nbsp;&euro;</strong> &middot; de 160 &agrave; 140&nbsp;&euro;/kg</p>
+        <a href="spiruline-paillettes.html">Voir la fiche &rarr;</a>
+      </div>
+      <div class="choose-card">
+        <h3>Poudre</h3>
+        <p class="choose-for">Pour les jus et smoothies</p>
+        <p class="choose-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou un yaourt, pour une prise rapide au quotidien.</p>
+        <p class="choose-price">D&egrave;s <strong>17&nbsp;&euro;</strong> &middot; de 170 &agrave; 150&nbsp;&euro;/kg</p>
+        <a href="spiruline-poudre.html">Voir la fiche &rarr;</a>
+      </div>
+      <div class="choose-card">
+        <h3>Comprim&eacute;s</h3>
+        <p class="choose-for">Pour une cure facile</p>
+        <p class="choose-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer. &Agrave; avaler avec un grand verre d'eau.</p>
+        <p class="choose-price">D&egrave;s <strong>19&nbsp;&euro;</strong> &middot; de 190 &agrave; 170&nbsp;&euro;/kg</p>
+        <a href="spiruline-comprimes.html">Voir la fiche &rarr;</a>
+      </div>
+    </div>
+  </div>
+
   <h2 class="shop-group-title">Nos <em>sachets</em> 100g</h2>
   <div class="product-grid">
     <div class="product-card product-card-pop" data-product="sachet-paillettes">
@@ -330,6 +377,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-price">16&nbsp;&euro;</p>
         <p class="product-card-desc">Id&eacute;al pour la cuisine&nbsp;: &agrave; saupoudrer sur un yaourt, un smoothie ou une salade, sans cuisson.</p>
+        <a class="product-card-link" href="spiruline-paillettes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -343,7 +391,8 @@ a{text-decoration:none;}
         <p class="product-card-cat">Poudre</p>
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-price">17&nbsp;&euro;</p>
-        <p class="product-card-desc">Se dissout facilement dans l'eau, un jus ou un smoothie, pour une prise rapide au quotidien.</p>
+        <p class="product-card-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou un yaourt, pour une prise rapide au quotidien.</p>
+        <a class="product-card-link" href="spiruline-poudre.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -358,6 +407,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-price">19&nbsp;&euro;</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
+        <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -375,6 +425,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Bo&icirc;te 400g</h3>
         <p class="product-card-price">59&nbsp;&euro;</p>
         <p class="product-card-desc">Id&eacute;al pour la cuisine&nbsp;: &agrave; saupoudrer sur un yaourt, un smoothie ou une salade, sans cuisson.</p>
+        <a class="product-card-link" href="spiruline-paillettes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -388,7 +439,8 @@ a{text-decoration:none;}
         <p class="product-card-cat">Poudre</p>
         <h3 class="product-card-name">Bo&icirc;te 500g</h3>
         <p class="product-card-price">79&nbsp;&euro;</p>
-        <p class="product-card-desc">Se dissout facilement dans l'eau, un jus ou un smoothie, pour une prise rapide au quotidien.</p>
+        <p class="product-card-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou un yaourt, pour une prise rapide au quotidien.</p>
+        <a class="product-card-link" href="spiruline-poudre.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -403,6 +455,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Bo&icirc;te 500g</h3>
         <p class="product-card-price">89&nbsp;&euro;</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
+        <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -419,6 +472,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Paillettes</p>
         <h3 class="product-card-name">Vrac</h3>
         <p class="product-card-desc">Id&eacute;al pour la cuisine&nbsp;: &agrave; saupoudrer sur un yaourt, un smoothie ou une salade, sans cuisson.</p>
+        <a class="product-card-link" href="spiruline-paillettes.html">Voir la fiche produit &rarr;</a>
         <select class="product-select" data-variant-select>
           <option value="0">400g &mdash; 59&nbsp;&euro;</option>
           <option value="1">600g &mdash; 88,50&nbsp;&euro;</option>
@@ -439,6 +493,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Comprim&eacute;s</p>
         <h3 class="product-card-name">Vrac</h3>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
+        <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <select class="product-select" data-variant-select>
           <option value="0">500g &mdash; 89&nbsp;&euro;</option>
           <option value="1">600g &mdash; 106,80&nbsp;&euro;</option>
@@ -459,7 +514,8 @@ a{text-decoration:none;}
       <div class="product-card-body">
         <p class="product-card-cat">Poudre</p>
         <h3 class="product-card-name">Vrac</h3>
-        <p class="product-card-desc">Se dissout facilement dans l'eau, un jus ou un smoothie, pour une prise rapide au quotidien.</p>
+        <p class="product-card-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou un yaourt, pour une prise rapide au quotidien.</p>
+        <a class="product-card-link" href="spiruline-poudre.html">Voir la fiche produit &rarr;</a>
         <select class="product-select" data-variant-select>
           <option value="0">500g &mdash; 79&nbsp;&euro;</option>
           <option value="1">600g &mdash; 94,80&nbsp;&euro;</option>
@@ -914,6 +970,15 @@ function closeCart() { cartDrawer.classList.remove('open'); cartOverlay.classLis
 document.getElementById('cartToggle').addEventListener('click', openCart);
 document.getElementById('cartClose').addEventListener('click', closeCart);
 cartOverlay.addEventListener('click', closeCart);
+
+// Arrivée depuis une fiche produit (« Ajouter au panier ») : on ouvre directement le panier.
+(function openCartFromProductPage() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('panier') !== 'ouvert') return;
+  openCart();
+  url.searchParams.delete('panier');
+  window.history.replaceState({}, '', url);
+})();
 
 function updatePaymentNotes() {
   const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
