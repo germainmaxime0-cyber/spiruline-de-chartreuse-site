@@ -23,5 +23,5 @@ module.exports = async (req, res) => {
   // hasOrdered sert au panier pour afficher ou non « -10 % sur votre 1re commande » : on tient compte
   // aussi des commandes passées sans compte ou avec un autre compte (même email/téléphone/adresse).
   const eligible = await isFirstOrderEligible(customer);
-  return res.status(200).json({ loggedIn: true, ...toPublicProfile(customer), hasOrdered: !eligible });
+  return res.status(200).json({ loggedIn: true, ...toPublicProfile(customer), hasOrdered: !eligible, welcomeUsedByHousehold: !customer.hasOrdered && !eligible });
 };
