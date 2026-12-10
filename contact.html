@@ -250,6 +250,7 @@ a{text-decoration:none;}
 .form-success,.form-error{display:none;text-align:center;padding:2rem;border-radius:16px;font-family:'Merriweather',serif;font-size:15px;}
 .form-success{background:#E3F5F3;color:#0E7C74;}
 .form-error{background:#f8e3e0;color:#a13d2f;}
+.form-fields-error{padding:0.8rem 1rem;font-size:13px;margin-bottom:1rem;}
 
 /* CONTACT INFOS */
 .contact-infos{max-width:700px;margin:2.5rem auto 0;display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
@@ -330,6 +331,11 @@ a{text-decoration:none;}
   .motif-option{min-width:100%;}
   .footer{grid-template-columns:1fr;gap:0.8rem;padding:1rem 1.2rem;}
 }
+.field-invalid{border-color:#c0392b !important;background-color:#fff6f5 !important;box-shadow:0 0 0 3px rgba(192,57,43,0.15) !important;}
+.cgv-check:has(.field-invalid){color:#a13d2f;}
+.cgv-check .field-invalid{outline:2px solid #c0392b;outline-offset:2px;}
+.field-error-msg{color:#a13d2f;font-size:12px;font-weight:700;margin:0.25rem 0 0.4rem;text-align:left;}
+.field-error-msg[hidden]{display:none;}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -425,7 +431,7 @@ a{text-decoration:none;}
     <p>Remplissez le formulaire ci-dessous, nous vous r&eacute;pondrons dans les plus brefs d&eacute;lais.</p>
   </div>
 
-  <form class="contact-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+  <form class="contact-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
     <input type="hidden" name="access_key" value="185fff7e-893f-48a8-8098-559ffb929d8b">
     <input type="hidden" name="subject" value="Nouveau message depuis le site Spiruline de Chartreuse">
     <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off">
@@ -512,6 +518,7 @@ a{text-decoration:none;}
 
     <div class="h-captcha" data-captcha="true"></div>
 
+    <p class="form-error form-fields-error" id="formFieldsError" role="alert" style="display:none;"></p>
     <button type="submit" class="submit-btn">Envoyer le message &rarr;</button>
     <p class="form-note">Vos donn&eacute;es ne sont utilis&eacute;es que pour r&eacute;pondre &agrave; votre demande.</p>
 
@@ -626,6 +633,62 @@ a{text-decoration:none;}
 </div>
 
 <script>
+// --- Champs mal renseignés : bordure rouge + message sous le champ ---
+function setFieldError(el, msg) {
+  el.classList.add('field-invalid');
+  el.setAttribute('aria-invalid', 'true');
+  let m = el._fieldErrorEl;
+  if (!m) {
+    m = document.createElement('p');
+    m.className = 'field-error-msg';
+    m.id = (el.id || 'champ') + '-erreur';
+    const group = el.closest('.form-group');
+    if (group) {
+      group.appendChild(m);
+    } else {
+      let after = el.closest('.address-row, .account-tel-row, .tel-row, .password-field, .cgv-check') || el;
+      while (after.nextElementSibling && after.nextElementSibling.classList.contains('field-error-msg')) after = after.nextElementSibling;
+      after.insertAdjacentElement('afterend', m);
+    }
+    el._fieldErrorEl = m;
+    el.setAttribute('aria-describedby', m.id);
+  }
+  m.textContent = msg;
+  m.hidden = false;
+}
+function clearFieldError(el) {
+  el.classList.remove('field-invalid');
+  el.removeAttribute('aria-invalid');
+  if (el._fieldErrorEl) el._fieldErrorEl.hidden = true;
+}
+// rules : [{ el, label, error }] où error est le message si le champ est faux, sinon null.
+// Renvoie la liste des intitulés en erreur (vide si tout est bon).
+function checkFields(rules) {
+  const bad = [];
+  rules.forEach(r => {
+    if (!r.el) return;
+    if (r.error) {
+      // Sans intitulé visible au-dessus du champ, on rappelle son nom dans le message.
+      const msg = r.el.closest('.form-group') ? r.error : r.label + ' : ' + r.error.charAt(0).toLowerCase() + r.error.slice(1);
+      setFieldError(r.el, msg);
+      bad.push(r);
+    } else clearFieldError(r.el);
+  });
+  if (bad.length) {
+    bad[0].el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    bad[0].el.focus({ preventScroll: true });
+  }
+  return bad.map(r => r.label);
+}
+function fieldsErrorText(labels) {
+  return 'Merci de compléter ou corriger : ' + labels.join(', ') + '.';
+}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function emptyOr(value, otherError) { return value.trim() === '' ? 'Champ obligatoire' : otherError; }
+['input', 'change'].forEach(evt => document.addEventListener(evt, e => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('field-invalid')) clearFieldError(t);
+}));
 function toggleFaq(btn) {
   const item = btn.parentElement;
   const answer = item.querySelector('.faq-answer');
@@ -695,6 +758,27 @@ form.addEventListener('submit', async function(e) {
   e.preventDefault();
   successMsg.style.display = 'none';
   errorMsg.style.display = 'none';
+  const fieldsError = document.getElementById('formFieldsError');
+  fieldsError.style.display = 'none';
+  const val = (id) => document.getElementById(id).value.trim();
+  const motif = document.querySelector('input[name="motif"]:checked').value;
+  const tel = val('telephone');
+  const telDigits = tel.replace(/\D/g, '');
+  const telOk = tel === '' || (document.getElementById('indicatif').value === '+33' ? (telDigits.length === 10 && telDigits.startsWith('0')) : telDigits.length >= 6);
+  const badContact = checkFields([
+    { el: document.getElementById('nom'), label: 'Nom et prénom', error: emptyOr(val('nom'), null) },
+    { el: document.getElementById('email'), label: 'Adresse e-mail', error: emptyOr(val('email'), EMAIL_RE.test(val('email')) ? null : 'Adresse e-mail invalide (ex. nom@exemple.fr)') },
+    { el: document.getElementById('telephone'), label: 'Téléphone', error: telOk ? null : 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' },
+    { el: document.getElementById('message-question'), label: 'Votre question', error: motif === 'Question' ? emptyOr(val('message-question'), null) : null },
+    { el: document.getElementById('message-probleme'), label: 'Description du problème', error: motif === 'Problème de commande' ? emptyOr(val('message-probleme'), null) : null },
+    { el: document.getElementById('visite-date'), label: 'Date souhaitée', error: motif === 'Visite' ? emptyOr(val('visite-date'), null) : null },
+    { el: document.getElementById('visite-personnes'), label: 'Nombre de personnes', error: motif === 'Visite' ? emptyOr(val('visite-personnes'), Number(val('visite-personnes')) >= 1 ? null : 'Au moins 1 personne') : null },
+  ]);
+  if (badContact.length) {
+    fieldsError.textContent = fieldsErrorText(badContact);
+    fieldsError.style.display = 'block';
+    return;
+  }
   const data = new FormData(form);
   try {
     const res = await fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
