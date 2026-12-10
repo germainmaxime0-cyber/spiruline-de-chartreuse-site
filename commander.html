@@ -126,13 +126,14 @@ a{text-decoration:none;}
 .choose-title em{color:#0E7C74;}
 .choose-lead{text-align:center;font-family:'Merriweather',serif;font-size:13px;color:#777;margin-bottom:1.3rem;}
 .choose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
-.choose-card{background:#F0EBE0;border-radius:14px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;text-align:center;}
+.choose-card{position:relative;background:#F0EBE0;border-radius:14px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;text-align:center;}
 .choose-img{width:100%;height:170px;object-fit:contain;background:white;padding:10px;border-radius:10px;display:block;margin-bottom:0.9rem;}
 .choose-card h3{font-family:'Playfair Display',serif;font-size:19px;color:#1a1a1a;margin-bottom:0.2rem;}
 .choose-for{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5FA39C;margin-bottom:0.5rem;}
 .choose-card p.choose-desc{font-size:13px;color:#555;line-height:1.6;margin-bottom:0.8rem;flex:1;}
 .choose-price{font-size:13px;color:#2d2d2d;margin-bottom:0.7rem;}
 .choose-price strong{color:#0E7C74;}
+.choose-card a::after{content:"";position:absolute;inset:0;border-radius:14px;}
 .choose-card a{align-self:center;font-size:13px;font-weight:700;color:#0E7C74;text-decoration:underline;}
 
 /* PANIER (drawer) */
@@ -268,6 +269,11 @@ a{text-decoration:none;}
   .cart-drawer{width:100vw;max-width:100vw;}
   .footer{grid-template-columns:1fr;gap:0.8rem;padding:1rem 1.2rem;}
 }
+.field-invalid{border-color:#c0392b !important;background-color:#fff6f5 !important;box-shadow:0 0 0 3px rgba(192,57,43,0.15) !important;}
+.cgv-check:has(.field-invalid){color:#a13d2f;}
+.cgv-check .field-invalid{outline:2px solid #c0392b;outline-offset:2px;}
+.field-error-msg{color:#a13d2f;font-size:12px;font-weight:700;margin:0.25rem 0 0.4rem;text-align:left;}
+.field-error-msg[hidden]{display:none;}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -662,6 +668,62 @@ a{text-decoration:none;}
 </div>
 
 <script>
+// --- Champs mal renseignés : bordure rouge + message sous le champ ---
+function setFieldError(el, msg) {
+  el.classList.add('field-invalid');
+  el.setAttribute('aria-invalid', 'true');
+  let m = el._fieldErrorEl;
+  if (!m) {
+    m = document.createElement('p');
+    m.className = 'field-error-msg';
+    m.id = (el.id || 'champ') + '-erreur';
+    const group = el.closest('.form-group');
+    if (group) {
+      group.appendChild(m);
+    } else {
+      let after = el.closest('.address-row, .account-tel-row, .tel-row, .password-field, .cgv-check') || el;
+      while (after.nextElementSibling && after.nextElementSibling.classList.contains('field-error-msg')) after = after.nextElementSibling;
+      after.insertAdjacentElement('afterend', m);
+    }
+    el._fieldErrorEl = m;
+    el.setAttribute('aria-describedby', m.id);
+  }
+  m.textContent = msg;
+  m.hidden = false;
+}
+function clearFieldError(el) {
+  el.classList.remove('field-invalid');
+  el.removeAttribute('aria-invalid');
+  if (el._fieldErrorEl) el._fieldErrorEl.hidden = true;
+}
+// rules : [{ el, label, error }] où error est le message si le champ est faux, sinon null.
+// Renvoie la liste des intitulés en erreur (vide si tout est bon).
+function checkFields(rules) {
+  const bad = [];
+  rules.forEach(r => {
+    if (!r.el) return;
+    if (r.error) {
+      // Sans intitulé visible au-dessus du champ, on rappelle son nom dans le message.
+      const msg = r.el.closest('.form-group') ? r.error : r.label + ' : ' + r.error.charAt(0).toLowerCase() + r.error.slice(1);
+      setFieldError(r.el, msg);
+      bad.push(r);
+    } else clearFieldError(r.el);
+  });
+  if (bad.length) {
+    bad[0].el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    bad[0].el.focus({ preventScroll: true });
+  }
+  return bad.map(r => r.label);
+}
+function fieldsErrorText(labels) {
+  return 'Merci de compléter ou corriger : ' + labels.join(', ') + '.';
+}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function emptyOr(value, otherError) { return value.trim() === '' ? 'Champ obligatoire' : otherError; }
+['input', 'change'].forEach(evt => document.addEventListener(evt, e => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('field-invalid')) clearFieldError(t);
+}));
 // Catalogue (doit rester identique au catalogue côté serveur dans /api/create-checkout-session.js)
 const CATALOG = {
   'sachet-paillettes': { name: 'Spiruline en paillettes — Sachet', image: 'images/shop-sachet-paillettes.jpg', variants: [{weight:'100g', price:16}] },
@@ -904,6 +966,7 @@ function selectRelayMarker(point, marker) {
   if (marker.getElement()) marker.getElement().classList.add('relay-marker-selected');
   relayPointSelected.textContent = `Point relais choisi : ${point.name} (${(point.distanceM / 1000).toFixed(1)} km)`;
   relayPointSelected.style.display = 'block';
+  clearFieldError(document.getElementById('searchRelayBtn'));
 }
 
 document.getElementById('searchRelayBtn').addEventListener('click', async function() {
@@ -1002,12 +1065,6 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
   const errorEl = document.getElementById('checkoutError');
   errorEl.style.display = 'none';
 
-  if (!document.getElementById('cgvCheckbox').checked) {
-    errorEl.textContent = 'Merci d\'accepter les Conditions Générales de Vente avant de valider votre commande.';
-    errorEl.style.display = 'block';
-    return;
-  }
-
   const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
   const shipping = document.querySelector('input[name="shipping"]:checked').value;
   const telCountry = document.getElementById('addrTelCountry').value;
@@ -1023,19 +1080,21 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     pays: 'FR'
   };
 
-  const requiredFields = shipping === 'retrait'
-    ? ['prenom', 'nom', 'email', 'telephone']
-    : ['prenom', 'nom', 'email', 'telephone', 'rue', 'codePostal', 'ville'];
-  if (requiredFields.some(f => address[f] === '')) {
-    errorEl.textContent = 'Merci de renseigner toutes vos coordonnées.';
-    errorEl.style.display = 'block';
-    return;
-  }
-
-  if (!isPhoneValid(telCountry, telLocal)) {
-    errorEl.textContent = telCountry === '+33'
-      ? 'Le numéro de téléphone doit contenir 10 chiffres (ex. 06 12 34 56 78).'
-      : 'Merci de renseigner un numéro de téléphone valide.';
+  const needsStreet = shipping !== 'retrait';
+  const $ = (id) => document.getElementById(id);
+  const badFields = checkFields([
+    { el: $('addrPrenom'), label: 'Prénom', error: emptyOr(address.prenom, null) },
+    { el: $('addrNom'), label: 'Nom', error: emptyOr(address.nom, null) },
+    { el: $('addrEmail'), label: 'Email', error: emptyOr(address.email, EMAIL_RE.test(address.email) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
+    { el: $('addrTel'), label: 'Téléphone', error: emptyOr(telLocal, isPhoneValid(telCountry, telLocal) ? null : (telCountry === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide')) },
+    { el: $('addrRue'), label: 'Adresse', error: needsStreet ? emptyOr(address.rue, null) : null },
+    { el: $('addrCp'), label: 'Code postal', error: needsStreet ? emptyOr(address.codePostal, /^\d{5}$/.test(address.codePostal) ? null : 'Code postal à 5 chiffres') : null },
+    { el: $('addrVille'), label: 'Ville', error: needsStreet ? emptyOr(address.ville, null) : null },
+    { el: $('searchRelayBtn'), label: 'Point relais', error: shipping === 'relais' && !selectedRelayPoint ? 'Cherchez puis choisissez un point relais sur la carte' : null },
+    { el: $('cgvCheckbox'), label: 'Conditions Générales de Vente', error: $('cgvCheckbox').checked ? null : 'Merci d\'accepter les CGV' },
+  ]);
+  if (badFields.length) {
+    errorEl.textContent = fieldsErrorText(badFields);
     errorEl.style.display = 'block';
     return;
   }
@@ -1044,11 +1103,6 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
   let pickupPointCode = null;
   let pickupPointName = null;
   if (shipping === 'relais') {
-    if (!selectedRelayPoint) {
-      errorEl.textContent = 'Merci de choisir un point relais sur la carte avant de payer.';
-      errorEl.style.display = 'block';
-      return;
-    }
     pickupPointCode = selectedRelayPoint.code;
     pickupPointName = selectedRelayPoint.name;
   }
@@ -1343,6 +1397,11 @@ function renderAccountSection() {
     const password = document.getElementById('loginPassword').value;
     const errorEl = document.getElementById('loginError');
     errorEl.style.display = 'none';
+    const badLogin = checkFields([
+      { el: document.getElementById('loginEmail'), label: 'Email', error: emptyOr(email, EMAIL_RE.test(email) ? null : 'Adresse email invalide') },
+      { el: document.getElementById('loginPassword'), label: 'Mot de passe', error: password === '' ? 'Champ obligatoire' : null },
+    ]);
+    if (badLogin.length) { errorEl.textContent = fieldsErrorText(badLogin); errorEl.style.display = 'block'; return; }
     try {
       const res = await fetch('/api/customer-login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password })
@@ -1365,7 +1424,7 @@ function renderAccountSection() {
     const email = document.getElementById('forgotEmail').value.trim();
     const msgEl = document.getElementById('forgotMessage');
     msgEl.style.display = 'none';
-    if (!email) return;
+    if (checkFields([{ el: document.getElementById('forgotEmail'), label: 'Email', error: emptyOr(email, EMAIL_RE.test(email) ? null : 'Adresse email invalide') }]).length) return;
     try {
       const res = await fetch('/api/customer-forgot-password', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
@@ -1385,10 +1444,19 @@ function renderAccountSection() {
 
     const signupTelCountry = document.getElementById('signupTelCountry').value;
     const signupTelLocal = document.getElementById('signupTel').value.trim();
-    if (!isPhoneValid(signupTelCountry, signupTelLocal)) {
-      errorEl.textContent = signupTelCountry === '+33'
-        ? 'Le numéro de téléphone doit contenir 10 chiffres (ex. 06 12 34 56 78).'
-        : 'Merci de renseigner un numéro de téléphone valide.';
+    const v = (id) => document.getElementById(id).value.trim();
+    const badSignup = checkFields([
+      { el: document.getElementById('signupEmail'), label: 'Email', error: emptyOr(v('signupEmail'), EMAIL_RE.test(v('signupEmail')) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
+      { el: document.getElementById('signupPassword'), label: 'Mot de passe', error: document.getElementById('signupPassword').value.length < 8 ? '8 caractères minimum' : null },
+      { el: document.getElementById('signupPrenom'), label: 'Prénom', error: emptyOr(v('signupPrenom'), null) },
+      { el: document.getElementById('signupNom'), label: 'Nom', error: emptyOr(v('signupNom'), null) },
+      { el: document.getElementById('signupTel'), label: 'Téléphone', error: emptyOr(signupTelLocal, isPhoneValid(signupTelCountry, signupTelLocal) ? null : (signupTelCountry === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide')) },
+      { el: document.getElementById('signupRue'), label: 'Adresse', error: emptyOr(v('signupRue'), null) },
+      { el: document.getElementById('signupCp'), label: 'Code postal', error: emptyOr(v('signupCp'), null) },
+      { el: document.getElementById('signupVille'), label: 'Ville', error: emptyOr(v('signupVille'), null) },
+    ]);
+    if (badSignup.length) {
+      errorEl.textContent = fieldsErrorText(badSignup);
       errorEl.style.display = 'block';
       return;
     }
