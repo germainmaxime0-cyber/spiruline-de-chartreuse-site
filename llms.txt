@@ -36,5 +36,8 @@
 - Téléphone : 06 59 79 96 33
 - Email : contact@spirulinedechartreuse.com
 
-## À ne pas indexer
-- [Blog](https://www.spirulinedechartreuse.com/blog.html) : page en construction, contenu non représentatif pour l'instant
+## Blog
+- [Blog](https://www.spirulinedechartreuse.com/blog.html) : conseils de producteurs, publiés au fur et à mesure
+- [Comment prendre la spiruline ?](https://www.spirulinedechartreuse.com/comment-prendre-spiruline.html) : dose (3 à 5 g par jour), montée progressive, moment de prise, durée de cure, précautions
+- [Paillettes, poudre ou comprimés : quelle spiruline choisir ?](https://www.spirulinedechartreuse.com/spiruline-paillettes-poudre-comprimes.html) : usages, goût, prix au kilo, sachet, boîte ou vrac. Les comprimés sont compressés par un façonnier bio du Sud-Ouest
+- [Comment est produite notre spiruline ?](https://www.spirulinedechartreuse.com/production-spiruline-ferme.html) : une journée de récolte heure par heure (filtration, pressage, séchage 8 h à 40 °C max, concassage manuel), contrôles et analyses, l'hiver
