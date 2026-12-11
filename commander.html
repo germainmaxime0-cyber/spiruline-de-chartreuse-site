@@ -196,6 +196,11 @@ a{text-decoration:none;}
 .cart-back-btn{background:none;border:none;color:#0E7C74;font-size:13px;font-weight:700;cursor:pointer;padding:0;margin-bottom:1rem;font-family:'Lato',sans-serif;}
 .guest-note{font-size:12px;color:#555;text-align:center;margin-top:0.7rem;}
 .guest-note strong{color:#0E7C74;}
+.account-perk{font-size:12px;color:#555;text-align:center;margin-top:0.35rem;}
+.account-perk button,.account-perk-box button{background:none;border:none;padding:0;font-size:12px;font-weight:700;color:#0E7C74;cursor:pointer;text-decoration:underline;font-family:'Lato',sans-serif;}
+.account-perk-box{background:#F0EBE0;border-radius:10px;padding:10px 12px;font-size:13px;color:#2d2d2d;line-height:1.5;}
+.account-perk-box .perk-title{font-weight:700;color:#0E7C74;}
+.account-perk-box .perk-links{margin-top:4px;display:flex;gap:0.9rem;flex-wrap:wrap;}
 .free-ship-progress{background:#F0EBE0;border-radius:10px;padding:10px 12px;margin-bottom:1rem;font-size:13px;color:#2d2d2d;text-align:center;}
 .free-ship-progress strong{color:#0E7C74;}
 .free-ship-bar{height:7px;background:white;border-radius:4px;overflow:hidden;margin-top:7px;}
@@ -581,6 +586,7 @@ a{text-decoration:none;}
       <div class="cart-totals"><span>Sous-total</span><span id="cartStep1Subtotal">0&nbsp;&euro;</span></div>
       <button class="checkout-btn" id="goToCheckoutBtn" style="margin-top:0.8rem;">Commander &rarr;</button>
       <p class="guest-note"><strong>Pas besoin de cr&eacute;er un compte</strong> pour commander.</p>
+      <p class="account-perk" id="accountPerkStep1" style="display:none;"></p>
     </div>
   </div>
   <div id="cartStep2" style="display:none;">
@@ -1031,6 +1037,7 @@ function updateTotals() {
   renderFreeShippingProgress(subtotal, codeFreeShipping);
   document.getElementById('cartSubtotal').textContent = formatPrice(subtotal);
   document.getElementById('cartStep1Subtotal').textContent = formatPrice(subtotal);
+  renderAccountPerk(subtotal);
 
   const discountRow = document.getElementById('cartDiscountRow');
   if (percentOff > 0) {
@@ -1067,6 +1074,32 @@ function renderFreeShippingProgress(subtotal, codeFreeShipping) {
     el.classList.toggle('done', done);
   });
 }
+
+// -10 % avec un compte : rappel discret, avec l'économie réelle sur ce panier, seulement pour
+// les visiteurs non connectés (l'achat sans compte reste le choix mis en avant).
+function renderAccountPerk(subtotal) {
+  const saving = formatPrice(Math.round(subtotal * FIRST_ORDER_DISCOUNT_PERCENT) / 100);
+  const step1 = document.getElementById('accountPerkStep1');
+  const box = document.getElementById('accountPerkSaving');
+  if (customerState.loggedIn) { step1.style.display = 'none'; return; }
+  step1.innerHTML = `Ou <button type="button" data-open-signup>créez un compte gratuit</button> et économisez <strong>${saving}</strong> (-10&nbsp;%) sur cette commande.`;
+  step1.style.display = 'block';
+  if (box) box.textContent = saving;
+}
+function openAccountForms(tab) {
+  showCartStep(2);
+  const forms = document.getElementById('accountForms');
+  if (!forms) return;
+  forms.style.display = 'flex';
+  const tabBtn = document.querySelector(`.account-tab[data-tab="${tab}"]`);
+  if (tabBtn) tabBtn.click();
+  const first = document.getElementById(tab === 'signup' ? 'signupEmail' : 'loginEmail');
+  if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus({ preventScroll: true }); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open-signup], [data-open-login]');
+  if (t) openAccountForms(t.hasAttribute('data-open-signup') ? 'signup' : 'login');
+});
 
 // Deux étapes courtes dans le panier : 1) le panier, 2) livraison + paiement.
 function showCartStep(n) {
@@ -1603,7 +1636,13 @@ function renderAccountSection() {
   }
 
   el.innerHTML = `
-    <button type="button" class="account-toggle" id="accountToggleBtn">Déjà client ? Se connecter (facultatif)</button>
+    <div class="account-perk-box">
+      <span class="perk-title">&#127873; -10&nbsp;% sur cette commande</span> (soit <strong id="accountPerkSaving"></strong>) en créant un compte gratuit. Facultatif.
+      <div class="perk-links">
+        <button type="button" data-open-signup>Créer mon compte</button>
+        <button type="button" data-open-login>Déjà client ? Se connecter</button>
+      </div>
+    </div>
     <div class="account-forms" id="accountForms" style="display:none;">
       <div class="account-tabs">
         <button type="button" class="account-tab active" data-tab="login">Se connecter</button>
@@ -1652,10 +1691,6 @@ function renderAccountSection() {
       </div>
     </div>`;
 
-  document.getElementById('accountToggleBtn').addEventListener('click', () => {
-    const forms = document.getElementById('accountForms');
-    forms.style.display = forms.style.display === 'none' ? 'flex' : 'none';
-  });
   setupPasswordToggle('loginPassword', 'loginPasswordToggleBtn');
   setupPasswordToggle('signupPassword', 'signupPasswordToggleBtn');
 
