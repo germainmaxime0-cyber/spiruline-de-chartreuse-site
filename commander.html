@@ -285,6 +285,13 @@ a{text-decoration:none;}
 .field-invalid{border-color:#c0392b !important;background-color:#fff6f5 !important;box-shadow:0 0 0 3px rgba(192,57,43,0.15) !important;}
 .cgv-check:has(.field-invalid){color:#a13d2f;}
 .cgv-check .field-invalid{outline:2px solid #c0392b;outline-offset:2px;}
+.email-suggest{font-size:12px;color:#7a5a00;background:#fdf0d5;border-radius:8px;padding:8px 10px;margin:0.1rem 0 0.3rem;line-height:1.5;}
+.email-suggest button{background:none;border:none;padding:0;margin-left:0.3rem;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;font-family:'Lato',sans-serif;}
+.email-suggest .yes{color:#0E7C74;}
+.email-suggest .no{color:#777;font-weight:400;}
+.email-recap{background:#E3F5F3;border-radius:10px;padding:10px 12px;margin:0.9rem 0 0.4rem;font-size:13px;color:#2d2d2d;line-height:1.5;}
+.email-recap strong{display:block;font-size:15px;color:#094A42;word-break:break-all;margin:2px 0;}
+.email-recap button{background:none;border:none;padding:0;font-size:12px;font-weight:700;color:#0E7C74;cursor:pointer;text-decoration:underline;font-family:'Lato',sans-serif;}
 .field-error-msg{color:#a13d2f;font-size:12px;font-weight:700;margin:0.25rem 0 0.4rem;text-align:left;}
 .field-error-msg[hidden]{display:none;}
 </style>
@@ -597,6 +604,7 @@ a{text-decoration:none;}
         <input type="text" id="addrNom" placeholder="Nom" autocomplete="family-name">
       </div>
       <input type="email" id="addrEmail" placeholder="Email" autocomplete="email">
+      <p class="email-suggest" id="addrEmailSuggest" style="display:none;"></p>
       <div class="address-row tel-row">
         <select id="addrTelCountry" aria-label="Indicatif pays">
           <option value="+33" selected>France (+33)</option>
@@ -642,6 +650,11 @@ a{text-decoration:none;}
     <button type="button" class="link-toggle" id="otherPaymentToggle">Payer par ch&egrave;que ou virement</button>
     <p class="pickup-note" id="chequeNote" style="display:none;">Vous recevrez par email l'adresse &agrave; laquelle envoyer votre ch&egrave;que &agrave; l'ordre de GAEC Char'Algue. La commande sera exp&eacute;di&eacute;e/pr&eacute;par&eacute;e &agrave; r&eacute;ception du r&egrave;glement.</p>
     <p class="pickup-note" id="virementNote" style="display:none;">Vous recevrez par email le RIB du GAEC Char'Algue pour effectuer votre virement. La commande sera exp&eacute;di&eacute;e/pr&eacute;par&eacute;e &agrave; r&eacute;ception du r&egrave;glement.</p>
+    <div class="email-recap" id="emailRecap" style="display:none;">
+      <span id="emailRecapLabel">Votre confirmation et vos instructions seront envoy&eacute;es &agrave;&nbsp;:</span>
+      <strong id="emailRecapValue"></strong>
+      <button type="button" id="emailRecapEdit">Ce n'est pas la bonne adresse&nbsp;? Corriger</button>
+    </div>
     <label class="cgv-check">
       <input type="checkbox" id="cgvCheckbox">
       <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">Conditions G&eacute;n&eacute;rales de Vente</a></span>
@@ -1215,6 +1228,100 @@ function updatePaymentNotes() {
 document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', updatePaymentNotes));
 updatePaymentNotes();
 
+// --- Emails mal tapés : « Vouliez-vous dire … ? » + rappel de l'adresse avant de payer ---
+// Plusieurs clients avaient tapé une adresse fausse (ex. gmial.com) et n'avaient jamais reçu
+// leurs instructions de retrait. On compare le domaine aux messageries les plus courantes.
+const COMMON_EMAIL_DOMAINS = ['gmail.com', 'hotmail.fr', 'hotmail.com', 'outlook.fr', 'outlook.com', 'live.fr', 'live.com',
+  'msn.com', 'yahoo.fr', 'yahoo.com', 'orange.fr', 'wanadoo.fr', 'free.fr', 'sfr.fr', 'neuf.fr', 'laposte.net', 'bbox.fr',
+  'icloud.com', 'me.com', 'gmx.fr', 'aol.com', 'protonmail.com', 'proton.me', 'club-internet.fr', 'numericable.fr'];
+// Fautes fréquentes qui ne sont pas de simples erreurs de frappe.
+const EMAIL_DOMAIN_FIXES = { 'gmail.fr': 'gmail.com', 'gmail.co': 'gmail.com', 'googlemail.fr': 'gmail.com', 'hotmail.co': 'hotmail.com', 'icloud.fr': 'icloud.com' };
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+function suggestEmail(email) {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return null;
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1).toLowerCase();
+  if (!domain || COMMON_EMAIL_DOMAINS.includes(domain)) return null;
+  if (EMAIL_DOMAIN_FIXES[domain]) return `${local}@${EMAIL_DOMAIN_FIXES[domain]}`;
+  if (!domain.includes('.')) {
+    // « jean@gmail » : extension oubliée
+    const match = COMMON_EMAIL_DOMAINS.find(dm => dm.split('.')[0] === domain);
+    return match ? `${local}@${match}` : null;
+  }
+  let best = null, bestDist = 3;
+  for (const candidate of COMMON_EMAIL_DOMAINS) {
+    const dist = editDistance(domain, candidate);
+    if (dist < bestDist) { best = candidate; bestDist = dist; }
+  }
+  // 1 faute pour un domaine court, 2 max sinon (évite de « corriger » un vrai nom de domaine).
+  if (best && (bestDist === 1 || (bestDist === 2 && domain.length >= 8))) return `${local}@${best}`;
+  return null;
+}
+const dismissedEmailSuggestions = new Set();
+let pendingEmailSuggestion = null;
+function refreshEmailSuggestion() {
+  const input = document.getElementById('addrEmail');
+  const box = document.getElementById('addrEmailSuggest');
+  const value = input.value.trim();
+  const suggestion = (!input.readOnly && EMAIL_RE.test(value) && !dismissedEmailSuggestions.has(value.toLowerCase())) ? suggestEmail(value) : null;
+  pendingEmailSuggestion = suggestion;
+  if (!suggestion) { box.style.display = 'none'; return; }
+  box.innerHTML = `Vouliez-vous dire <strong>${escapeHtml(suggestion)}</strong>&nbsp;?` +
+    `<button type="button" class="yes" id="emailSuggestYes">Oui, corriger</button>` +
+    `<button type="button" class="no" id="emailSuggestNo">Non, mon adresse est bonne</button>`;
+  box.style.display = 'block';
+  document.getElementById('emailSuggestYes').addEventListener('click', () => {
+    input.value = suggestion;
+    clearFieldError(input);
+    refreshEmailSuggestion();
+    refreshEmailRecap();
+  });
+  document.getElementById('emailSuggestNo').addEventListener('click', () => {
+    dismissedEmailSuggestions.add(value.toLowerCase());
+    refreshEmailSuggestion();
+  });
+}
+function refreshEmailRecap() {
+  const value = document.getElementById('addrEmail').value.trim();
+  const recap = document.getElementById('emailRecap');
+  if (!EMAIL_RE.test(value)) { recap.style.display = 'none'; return; }
+  const shipping = document.querySelector('input[name="shipping"]:checked').value;
+  document.getElementById('emailRecapLabel').textContent = shipping === 'retrait'
+    ? 'Votre confirmation et vos instructions de retrait seront envoyées à :'
+    : 'Votre confirmation et le suivi de votre colis seront envoyés à :';
+  document.getElementById('emailRecapValue').textContent = value;
+  recap.style.display = 'block';
+}
+document.getElementById('addrEmail').addEventListener('change', refreshEmailSuggestion);
+document.getElementById('addrEmail').addEventListener('blur', refreshEmailSuggestion);
+document.getElementById('addrEmail').addEventListener('input', () => {
+  refreshEmailRecap();
+  if (pendingEmailSuggestion) refreshEmailSuggestion();
+});
+document.querySelectorAll('input[name="shipping"]').forEach(r => r.addEventListener('change', refreshEmailRecap));
+document.getElementById('emailRecapEdit').addEventListener('click', () => {
+  const input = document.getElementById('addrEmail');
+  if (input.readOnly) {
+    // Compte connecté avec « Livrer à mon adresse » : on passe en « autre adresse » pour pouvoir modifier.
+    const choice = document.getElementById('deliveryChoice');
+    if (choice) { choice.value = 'other'; applyDeliveryChoice(); }
+  }
+  input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  input.focus({ preventScroll: true });
+  input.select();
+});
+
 document.getElementById('checkoutBtn').addEventListener('click', async function() {
   const btn = this;
   const errorEl = document.getElementById('checkoutError');
@@ -1248,6 +1355,16 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     { el: $('searchRelayBtn'), label: 'Point relais', error: shipping === 'relais' && !selectedRelayPoint ? 'Cherchez puis choisissez un point relais sur la carte' : null },
     { el: $('cgvCheckbox'), label: 'Conditions Générales de Vente', error: $('cgvCheckbox').checked ? null : 'Merci d\'accepter les CGV' },
   ]);
+  if (!badFields.length) {
+    refreshEmailSuggestion();
+    if (pendingEmailSuggestion) {
+      const emailInput = $('addrEmail');
+      emailInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      errorEl.textContent = 'Vérifiez votre adresse email : choisissez « Oui, corriger » ou « Non, mon adresse est bonne ».';
+      errorEl.style.display = 'block';
+      return;
+    }
+  }
   if (badFields.length) {
     errorEl.textContent = fieldsErrorText(badFields);
     errorEl.style.display = 'block';
@@ -1448,6 +1565,8 @@ function applyDeliveryChoice() {
   if (!customerState.loggedIn) {
     fields.forEach((id) => { document.getElementById(id).value = ''; });
   }
+  refreshEmailRecap();
+  refreshEmailSuggestion();
 }
 
 function renderAccountSection() {
