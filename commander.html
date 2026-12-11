@@ -104,6 +104,7 @@ a{text-decoration:none;}
 .product-card-body{padding:1.2rem 1.3rem;display:flex;flex-direction:column;flex:1;text-align:center;}
 .product-card-cat{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#5FA39C;margin-bottom:0.3rem;font-weight:700;}
 .product-card-name{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:0.6rem;color:#1a1a1a;line-height:1.25;}
+.product-card-count{font-size:13px;font-weight:700;color:#0E7C74;margin:-0.4rem 0 0.6rem;}
 .product-card-price{font-family:'Playfair Display',serif;font-size:19px;color:#0E7C74;font-weight:700;margin-bottom:0.9rem;}
 .product-card-desc{font-size:12px;color:#767066;line-height:1.5;margin:-0.4rem 0 0.9rem;}
 .product-card-pop .product-card-img{height:auto;padding:14px 14px 0;}
@@ -131,6 +132,7 @@ a{text-decoration:none;}
 .choose-card h3{font-family:'Playfair Display',serif;font-size:19px;color:#1a1a1a;margin-bottom:0.2rem;}
 .choose-for{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5FA39C;margin-bottom:0.5rem;}
 .choose-card p.choose-desc{font-size:13px;color:#555;line-height:1.6;margin-bottom:0.8rem;flex:1;}
+.choose-count{font-size:13px;font-weight:700;color:#0E7C74;margin:-0.3rem 0 0.6rem;}
 .choose-price{font-size:13px;color:#2d2d2d;margin-bottom:0.7rem;}
 .choose-price strong{color:#0E7C74;}
 .choose-card a::after{content:"";position:absolute;inset:0;border-radius:14px;}
@@ -393,10 +395,11 @@ a{text-decoration:none;}
         <a href="spiruline-poudre.html">Voir la fiche &rarr;</a>
       </div>
       <div class="choose-card">
-        <img class="choose-img" src="images/shop-vrac-comprimes.jpg" width="300" height="300" alt="Spiruline en comprimimages/produit-comprimes.jpg" width="324" height="324" alt="Spiruline en comprim&eacute;s"eacute;s" loading="lazy">
+        <img class="choose-img" src="images/shop-vrac-comprimes.jpg" width="300" height="300" alt="Spiruline en comprim&eacute;s" loading="lazy">
         <h3>Comprim&eacute;s</h3>
         <p class="choose-for">Pour une cure facile</p>
         <p class="choose-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer. &Agrave; avaler avec un grand verre d'eau.</p>
+        <p class="choose-count">Comprim&eacute;s de 0,5&nbsp;g&nbsp;: environ 200 par sachet, 1&nbsp;000 par bo&icirc;te.</p>
         <p class="choose-price">D&egrave;s <strong>19&nbsp;&euro;</strong> &middot; de 190 &agrave; 170&nbsp;&euro;/kg</p>
         <a href="spiruline-comprimes.html">Voir la fiche &rarr;</a>
       </div>
@@ -440,6 +443,7 @@ a{text-decoration:none;}
       <div class="product-card-body">
         <p class="product-card-cat">Comprim&eacute;s</p>
         <h3 class="product-card-name">Sachet 100g</h3>
+        <p class="product-card-count">Environ 200 comprim&eacute;s</p>
         <p class="product-card-price">19&nbsp;&euro;</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
         <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
@@ -488,6 +492,7 @@ a{text-decoration:none;}
       <div class="product-card-body">
         <p class="product-card-cat">Comprim&eacute;s</p>
         <h3 class="product-card-name">Bo&icirc;te 500g</h3>
+        <p class="product-card-count">Environ 1&nbsp;000 comprim&eacute;s</p>
         <p class="product-card-price">89&nbsp;&euro;</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
         <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
@@ -527,15 +532,16 @@ a{text-decoration:none;}
       <div class="product-card-body">
         <p class="product-card-cat">Comprim&eacute;s</p>
         <h3 class="product-card-name">Vrac</h3>
+        <p class="product-card-count">Environ 2&nbsp;000 comprim&eacute;s par kilo</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
         <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <select class="product-select" data-variant-select>
-          <option value="0">500g &mdash; 89&nbsp;&euro;</option>
-          <option value="1">600g &mdash; 106,80&nbsp;&euro;</option>
-          <option value="2">800g &mdash; 142,40&nbsp;&euro;</option>
-          <option value="3">1kg &mdash; 175&nbsp;&euro;</option>
-          <option value="4">1,5kg &mdash; 258&nbsp;&euro;</option>
-          <option value="5">2kg &mdash; 340&nbsp;&euro;</option>
+          <option value="0">500g (~1&nbsp;000 comprim&eacute;s) &mdash; 89&nbsp;&euro;</option>
+          <option value="1">600g (~1&nbsp;200 comprim&eacute;s) &mdash; 106,80&nbsp;&euro;</option>
+          <option value="2">800g (~1&nbsp;600 comprim&eacute;s) &mdash; 142,40&nbsp;&euro;</option>
+          <option value="3">1kg (~2&nbsp;000 comprim&eacute;s) &mdash; 175&nbsp;&euro;</option>
+          <option value="4">1,5kg (~3&nbsp;000 comprim&eacute;s) &mdash; 258&nbsp;&euro;</option>
+          <option value="5">2kg (~4&nbsp;000 comprim&eacute;s) &mdash; 340&nbsp;&euro;</option>
         </select>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
@@ -857,6 +863,15 @@ const CATALOG = {
   }
 };
 
+// Nombre approximatif de comprimés d'un format (comprimés de 0,5 g, soit 2 par gramme).
+function tabletCountLabel(productId, weight) {
+  if (!productId.endsWith('-comprimes')) return '';
+  const m = String(weight).match(/^([\d.,]+)\s*(kg|g)$/i);
+  if (!m) return '';
+  const grams = parseFloat(m[1].replace(',', '.')) * (m[2].toLowerCase() === 'kg' ? 1000 : 1);
+  return ' · environ ' + Math.round(grams * 2).toLocaleString('fr-FR') + ' comprimés';
+}
+
 const FREE_SHIPPING_THRESHOLD = 100;
 const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
 
@@ -965,7 +980,7 @@ function renderCart() {
         <div class="cart-item-top">
           <div>
             <div class="cart-item-name">${product.name}</div>
-            <div class="cart-item-weight">${variant.weight}</div>
+            <div class="cart-item-weight">${variant.weight}${tabletCountLabel(item.productId, variant.weight)}</div>
           </div>
           <button class="cart-item-remove" data-remove="${index}" aria-label="Retirer">&times;</button>
         </div>
