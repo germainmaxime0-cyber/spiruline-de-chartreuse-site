@@ -46,8 +46,18 @@ const VIREMENT_INSTRUCTIONS = `
   BIC : AGRIFRPP839</p>
 `;
 
+// Ajoute le nombre approximatif de comprimés (0,5 g pièce) aux lignes « comprimés », ex. « — 100g » -> environ 200.
+// La description stockée n'est pas modifiée (admin-stats.js relit le poids en fin de description).
+function tabletCountSuffix(description) {
+  if (!/comprim/i.test(description || '')) return '';
+  const m = description.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\s*$/i);
+  if (!m) return '';
+  const grams = parseFloat(m[1].replace(',', '.')) * (m[2].toLowerCase() === 'kg' ? 1000 : 1);
+  return ` (environ ${Math.round(grams * 2).toLocaleString('fr-FR')} comprimés)`;
+}
+
 function orderItemsHtml(order) {
-  return (order.contenu || []).map((item) => `<li>${item.quantite}&times; ${item.description}</li>`).join('');
+  return (order.contenu || []).map((item) => `<li>${item.quantite}&times; ${item.description}${tabletCountSuffix(item.description)}</li>`).join('');
 }
 
 function deliveryBoxHtml(innerHtml) {
