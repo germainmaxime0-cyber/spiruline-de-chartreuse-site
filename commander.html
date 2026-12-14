@@ -371,7 +371,7 @@ a{text-decoration:none;}
   <div class="hero-badges">
     <span>Certifi&eacute;e bio AB</span>
     <span>Exp&eacute;dition sous 48h</span>
-    <span>Point relais offert d&egrave;s 60&nbsp;&euro;</span>
+    <span>Livraison offerte d&egrave;s 60&nbsp;&euro; en point relais, d&egrave;s 100&nbsp;&euro; &agrave; domicile</span>
   </div>
   <p class="hero-promo-note"><img src="images/icone-promo.png" width="320" height="320" alt="" loading="lazy"> <strong>-10%</strong> sur votre premi&egrave;re commande en cr&eacute;ant un compte gratuit</p>
 </section>
@@ -1135,6 +1135,9 @@ function renderFreeShippingProgress(subtotal, codeFreeShipping, mode) {
       `<div class="free-ship-bar"><div style="width:${pct}%"></div></div>`;
   } else {
     html = `Livraison offerte ${where}`; done = true;
+    // Point relais déjà offert : on rappelle discrètement le seuil du domicile.
+    const homeNext = nextShippingTier('domicile', subtotal);
+    if (mode === 'relais' && homeNext) html += `<br><span style="font-weight:400;font-size:12px;">&Agrave; domicile&nbsp;: offerte d&egrave;s ${formatPrice(homeNext.from)}</span>`;
   }
   ['freeShipProgress', 'freeShipProgress2'].forEach(id => {
     const el = document.getElementById(id);
