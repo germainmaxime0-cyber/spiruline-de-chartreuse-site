@@ -3,7 +3,7 @@
 // n'est traitée/envoyée vers Boxtal qu'une fois le règlement reçu et validé depuis /admin.html
 // ("Marquer comme payée").
 
-const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
+const { CATALOG, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer, markCustomerOrdered } = require('./_customers');
 const { isFirstOrderEligible, recordOrderFingerprints } = require('./_first-order');
@@ -90,9 +90,9 @@ module.exports = async (req, res) => {
       contenu.push({ description: `${product.name} — ${variant.weight}`, quantite: quantity });
     }
 
-    // Réduction en % appliquée uniquement sur le panier (jamais sur la livraison) ; seuil de livraison
-    // gratuite calculé sur le panier avant réduction, comme pour le paiement par carte.
-    const shippingCost = (subtotal >= FREE_SHIPPING_THRESHOLD || codeFreeShipping) ? 0 : SHIPPING_RATES[shippingKey];
+    // Réduction en % appliquée uniquement sur le panier (jamais sur la livraison) ; grille de livraison
+    // calculée sur le panier avant réduction, comme pour le paiement par carte.
+    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal);
     const discountedSubtotal = promoPercentOff
       ? Math.round(subtotal * (1 - promoPercentOff / 100) * 100) / 100
       : subtotal;

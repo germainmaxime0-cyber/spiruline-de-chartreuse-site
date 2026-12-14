@@ -106,6 +106,7 @@ a{text-decoration:none;}
 .product-card-name{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:0.6rem;color:#1a1a1a;line-height:1.25;}
 .product-card-count{font-size:13px;font-weight:700;color:#0E7C74;margin:-0.4rem 0 0.6rem;}
 .product-card-price{font-family:'Playfair Display',serif;font-size:19px;color:#0E7C74;font-weight:700;margin-bottom:0.9rem;}
+.product-card-duration{font-size:12px;color:#767066;font-family:'Merriweather',serif;font-style:italic;margin:-0.4rem 0 0.8rem;}
 .product-card-desc{font-size:12px;color:#767066;line-height:1.5;margin:-0.4rem 0 0.9rem;}
 .product-card-pop .product-card-img{height:auto;padding:14px 14px 0;}
 .product-card-pop .product-card-img img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,0.12);border:1px solid #ece4d6;}
@@ -125,6 +126,8 @@ a{text-decoration:none;}
 .choose{background:white;border-radius:18px;box-shadow:0 2px 16px rgba(0,0,0,0.06);padding:1.8rem 1.8rem 1.5rem;margin-bottom:3rem;}
 .choose-title{font-family:'Playfair Display',serif;font-size:26px;color:#2d2d2d;text-align:center;margin-bottom:0.3rem;font-weight:400;}
 .choose-title em{color:#0E7C74;}
+.choose-facts{text-align:center;font-family:'Merriweather',serif;font-size:12px;color:#767066;margin-top:1.1rem;line-height:1.7;}
+.choose-facts a{color:#0E7C74;text-decoration:underline;}
 .choose-lead{text-align:center;font-family:'Merriweather',serif;font-size:13px;color:#777;margin-bottom:1.3rem;}
 .choose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
 .choose-card{position:relative;background:#F0EBE0;border-radius:14px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;text-align:center;}
@@ -207,6 +210,7 @@ a{text-decoration:none;}
 .free-ship-progress strong{color:#0E7C74;}
 .free-ship-bar{height:7px;background:white;border-radius:4px;overflow:hidden;margin-top:7px;}
 .free-ship-bar div{height:100%;background:#0E7C74;border-radius:4px;transition:width 0.3s ease;}
+.free-ship-progress:empty{display:none;}
 .free-ship-progress.done{background:#E3F5F3;color:#0E7C74;font-weight:700;}
 .link-toggle{background:none;border:none;color:#0E7C74;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-family:'Lato',sans-serif;margin:0.2rem 0 0.6rem;}
 .shipping-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;}
@@ -367,7 +371,7 @@ a{text-decoration:none;}
   <div class="hero-badges">
     <span>Certifi&eacute;e bio AB</span>
     <span>Exp&eacute;dition sous 48h</span>
-    <span>Livraison offerte d&egrave;s 100&nbsp;&euro;</span>
+    <span>Point relais offert d&egrave;s 60&nbsp;&euro;</span>
   </div>
   <p class="hero-promo-note"><img src="images/icone-promo.png" width="320" height="320" alt="" loading="lazy"> <strong>-10%</strong> sur votre premi&egrave;re commande en cr&eacute;ant un compte gratuit</p>
 </section>
@@ -404,6 +408,7 @@ a{text-decoration:none;}
         <a href="spiruline-comprimes.html">Voir la fiche &rarr;</a>
       </div>
     </div>
+    <p class="choose-facts">Cultiv&eacute;e, r&eacute;colt&eacute;e et s&eacute;ch&eacute;e &agrave; 40&nbsp;&deg;C maximum sur notre ferme au Touvet &middot; Bio AB &middot; <a href="producteurs.html#analyses">Analyses publi&eacute;es chaque ann&eacute;e</a> &middot; Exp&eacute;di&eacute;e sous 48&nbsp;h</p>
   </div>
 
   <h2 class="shop-group-title">Nos <em>sachets</em> 100g</h2>
@@ -414,6 +419,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Paillettes</p>
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-price">16&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 20 &agrave; 33 jours &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Id&eacute;al pour la cuisine&nbsp;: &agrave; saupoudrer sur un yaourt, du fromage frais, une salade, une soupe ou un poisson, sans cuisson.</p>
         <a class="product-card-link" href="spiruline-paillettes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -429,6 +435,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Poudre</p>
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-price">17&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 20 &agrave; 33 jours &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou vos pr&eacute;parations culinaires (houmous, glace&hellip;).</p>
         <a class="product-card-link" href="spiruline-poudre.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -445,6 +452,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Sachet 100g</h3>
         <p class="product-card-count">Environ 200 comprim&eacute;s</p>
         <p class="product-card-price">19&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 20 &agrave; 33 jours &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
         <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -463,6 +471,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Paillettes</p>
         <h3 class="product-card-name">Bo&icirc;te 400g</h3>
         <p class="product-card-price">59&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 2 &agrave; 4 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Id&eacute;al pour la cuisine&nbsp;: &agrave; saupoudrer sur un yaourt, du fromage frais, une salade, une soupe ou un poisson, sans cuisson.</p>
         <a class="product-card-link" href="spiruline-paillettes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -478,6 +487,7 @@ a{text-decoration:none;}
         <p class="product-card-cat">Poudre</p>
         <h3 class="product-card-name">Bo&icirc;te 500g</h3>
         <p class="product-card-price">79&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 3 &agrave; 5 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Se m&eacute;lange facilement &agrave; un jus de fruits, un smoothie ou vos pr&eacute;parations culinaires (houmous, glace&hellip;).</p>
         <a class="product-card-link" href="spiruline-poudre.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -494,6 +504,7 @@ a{text-decoration:none;}
         <h3 class="product-card-name">Bo&icirc;te 500g</h3>
         <p class="product-card-count">Environ 1&nbsp;000 comprim&eacute;s</p>
         <p class="product-card-price">89&nbsp;&euro;</p>
+        <p class="product-card-duration">De quoi tenir 3 &agrave; 5 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <p class="product-card-desc">Le format id&eacute;al pour une cure pr&eacute;cise et nomade, sans go&ucirc;t &agrave; g&eacute;rer.</p>
         <a class="product-card-link" href="spiruline-comprimes.html">Voir la fiche produit &rarr;</a>
         <div class="product-controls">
@@ -520,6 +531,7 @@ a{text-decoration:none;}
           <option value="3">1,5kg &mdash; 214&nbsp;&euro;</option>
           <option value="4">2kg &mdash; 280&nbsp;&euro;</option>
         </select>
+        <p class="product-card-duration" data-duration>De quoi tenir 2 &agrave; 4 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -543,6 +555,7 @@ a{text-decoration:none;}
           <option value="4">1,5kg (~3&nbsp;000 comprim&eacute;s) &mdash; 258&nbsp;&euro;</option>
           <option value="5">2kg (~4&nbsp;000 comprim&eacute;s) &mdash; 340&nbsp;&euro;</option>
         </select>
+        <p class="product-card-duration" data-duration>De quoi tenir 3 &agrave; 5 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -565,6 +578,7 @@ a{text-decoration:none;}
           <option value="4">1,5kg &mdash; 228&nbsp;&euro;</option>
           <option value="5">2kg &mdash; 300&nbsp;&euro;</option>
         </select>
+        <p class="product-card-duration" data-duration>De quoi tenir 3 &agrave; 5 mois &agrave; 3&ndash;5&nbsp;g par jour</p>
         <div class="product-controls">
           <div class="qty-control"><button type="button" data-qty-minus aria-label="Diminuer">&minus;</button><input type="number" value="1" min="1" data-qty-input aria-label="Quantit&eacute;"><button type="button" data-qty-plus aria-label="Augmenter">+</button></div>
           <button class="add-cart-btn" data-add-to-cart>Ajouter</button>
@@ -602,10 +616,9 @@ a{text-decoration:none;}
   <div class="account-section" id="accountSection" style="background:none;border-bottom:none;padding-top:0;"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;border-top:none;padding-top:0.5rem;">
     <div class="free-ship-progress" id="freeShipProgress2"></div>
-    <p class="shipping-free-note" id="shippingFreeNote" style="display:none;">&#127881; Livraison offerte&nbsp;!</p>
     <div class="shipping-options" id="shippingOptions">
-      <label class="shipping-option"><input type="radio" name="shipping" value="relais" checked><span>Point relais</span><strong>4,60&nbsp;&euro;</strong></label>
-      <label class="shipping-option"><input type="radio" name="shipping" value="domicile"><span>Domicile (Colissimo)</span><strong>9,90&nbsp;&euro;</strong></label>
+      <label class="shipping-option"><input type="radio" name="shipping" value="relais" checked><span>Point relais</span><strong data-ship-price="relais">4,60&nbsp;&euro;</strong></label>
+      <label class="shipping-option"><input type="radio" name="shipping" value="domicile"><span>Domicile (Colissimo)</span><strong data-ship-price="domicile">9,90&nbsp;&euro;</strong></label>
       <label class="shipping-option"><input type="radio" name="shipping" value="retrait"><span>Retrait &agrave; la ferme</span><strong>Gratuit</strong></label>
     </div>
     <p class="pickup-note" id="pickupNote" style="display:none;">Retrait au GAEC Char'Algue, 458 Rue de la Grande Terre, 38660 Le Touvet &mdash; mercredi de 16h &agrave; 18h30 et samedi de 9h30 &agrave; 12h30.</p>
@@ -671,7 +684,7 @@ a{text-decoration:none;}
       <input type="checkbox" id="cgvCheckbox">
       <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">Conditions G&eacute;n&eacute;rales de Vente</a></span>
     </label>
-    <p class="checkout-error" id="checkoutError">Une erreur est survenue. Merci de r&eacute;essayer ou de nous contacter.</p>
+    <p class="checkout-error" id="checkoutError" role="alert"></p>
     <button class="checkout-btn" id="checkoutBtn">Passer au paiement &rarr;</button>
     <p class="checkout-note" id="checkoutNote">Paiement s&eacute;curis&eacute; par carte bancaire (Stripe)</p>
     <div class="manual-order-success" id="manualOrderSuccess" style="display:none;"></div>
@@ -872,8 +885,25 @@ function tabletCountLabel(productId, weight) {
   return ' · environ ' + Math.round(grams * 2).toLocaleString('fr-FR') + ' comprimés';
 }
 
-const FREE_SHIPPING_THRESHOLD = 100;
-const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
+// Grille de livraison (à l'essai), calculée sur le panier avant réduction. Copie de SHIPPING_TIERS
+// dans api/_catalog.js, qui fait foi : le serveur recalcule toujours le montant réel.
+//   point relais : 4,60 € sous 60 €, offert dès 60 €
+//   domicile     : 9,90 € sous 60 €, 4,90 € de 60 à 99,99 €, offert dès 100 €
+const SHIPPING_TIERS = {
+  relais:   [{ from: 0, cost: 4.6 }, { from: 60, cost: 0 }],
+  domicile: [{ from: 0, cost: 9.9 }, { from: 60, cost: 4.9 }, { from: 100, cost: 0 }],
+  retrait:  [{ from: 0, cost: 0 }],
+};
+function shippingCostFor(mode, subtotal) {
+  const tiers = SHIPPING_TIERS[mode] || SHIPPING_TIERS.relais;
+  let cost = tiers[0].cost;
+  for (const t of tiers) if (subtotal >= t.from) cost = t.cost;
+  return cost;
+}
+// Prochain palier moins cher pour ce mode et ce panier, ou null s'il n'y en a plus.
+function nextShippingTier(mode, subtotal) {
+  return (SHIPPING_TIERS[mode] || []).find(t => t.from > subtotal) || null;
+}
 
 function formatPrice(n) {
   return n.toLocaleString('fr-FR', {minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2}) + ' €';
@@ -913,8 +943,27 @@ let cart = loadCart();
   window.history.replaceState({}, '', url);
 })();
 
+// Repère de durée à la dose de 3 à 5 g par jour (même calcul sur les fiches produits).
+function durationSpan(weight) {
+  const m = String(weight).match(/^([\d.,]+)\s*(kg|g)$/i);
+  if (!m) return '';
+  const g = parseFloat(m[1].replace(',', '.')) * (m[2].toLowerCase() === 'kg' ? 1000 : 1);
+  const dMin = g / 5, dMax = g / 3; // même arrondi que sur la fiche comprimés
+  return dMax < 60 ? Math.round(dMin) + ' à ' + Math.round(dMax) + ' jours' : Math.floor(dMin / 30) + ' à ' + Math.floor(dMax / 30) + ' mois';
+}
+
 document.querySelectorAll('.product-card').forEach(card => {
   const qtyInput = card.querySelector('[data-qty-input]');
+  const durationEl = card.querySelector('[data-duration]');
+  const select = card.querySelector('[data-variant-select]');
+  if (durationEl && select) {
+    const refreshDuration = () => {
+      const v = CATALOG[card.getAttribute('data-product')].variants[parseInt(select.value)];
+      durationEl.textContent = 'De quoi tenir ' + durationSpan(v.weight) + ' à 3–5 g par jour';
+    };
+    select.addEventListener('change', refreshDuration);
+    refreshDuration();
+  }
   card.querySelector('[data-qty-minus]').addEventListener('click', () => {
     qtyInput.value = Math.max(1, parseInt(qtyInput.value || 1) - 1);
   });
@@ -1043,13 +1092,14 @@ function updateTotals() {
   const percentOff = Math.max(autoPercentOff, codePercentOff);
   const discountAmount = subtotal * percentOff / 100;
 
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD || codeFreeShipping;
   const selectedShipping = document.querySelector('input[name="shipping"]:checked').value;
-  const shippingCost = freeShipping ? 0 : SHIPPING_RATES[selectedShipping];
+  const shippingCost = codeFreeShipping ? 0 : shippingCostFor(selectedShipping, subtotal);
+  document.querySelectorAll('[data-ship-price]').forEach(el => {
+    const c = codeFreeShipping ? 0 : shippingCostFor(el.dataset.shipPrice, subtotal);
+    el.textContent = c === 0 ? 'Offert' : formatPrice(c);
+  });
 
-  // Le bandeau « Plus que X € » remplace l'ancienne simple mention « Livraison offerte ! ».
-  document.getElementById('shippingFreeNote').style.display = 'none';
-  renderFreeShippingProgress(subtotal, codeFreeShipping);
+  renderFreeShippingProgress(subtotal, codeFreeShipping, selectedShipping);
   document.getElementById('cartSubtotal').textContent = formatPrice(subtotal);
   document.getElementById('cartStep1Subtotal').textContent = formatPrice(subtotal);
   renderAccountPerk(subtotal);
@@ -1067,21 +1117,24 @@ function updateTotals() {
   document.getElementById('cartTotal').textContent = formatPrice(subtotal - discountAmount + shippingCost);
 }
 
-// Message « Plus que X € pour la livraison offerte » + barre de progression, affiché à l'étape
-// panier et à l'étape livraison. Le seuil (100 €) est calculé sur le panier avant réduction,
-// exactement comme côté serveur.
-function renderFreeShippingProgress(subtotal, codeFreeShipping) {
-  let html, done;
+// Message « Plus que X € pour … » + barre de progression, affiché à l'étape panier et à l'étape
+// livraison, selon le mode de livraison choisi (point relais par défaut). Calculé sur le panier
+// avant réduction, exactement comme côté serveur.
+function renderFreeShippingProgress(subtotal, codeFreeShipping, mode) {
+  let html = '', done = false;
+  const next = nextShippingTier(mode, subtotal);
+  const where = mode === 'domicile' ? '&agrave; domicile' : 'en point relais';
   if (codeFreeShipping) {
-    html = '&#127881; Livraison offerte avec votre code&nbsp;!'; done = true;
-  } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-    html = '&#127881; Livraison offerte&nbsp;!'; done = true;
-  } else {
-    const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
-    const pct = Math.max(4, Math.min(100, subtotal / FREE_SHIPPING_THRESHOLD * 100));
-    html = `Plus que <strong>${formatPrice(remaining)}</strong> pour la livraison offerte` +
+    html = 'Livraison offerte avec votre code'; done = true;
+  } else if (mode === 'retrait') {
+    html = '';
+  } else if (next) {
+    const pct = Math.max(4, Math.min(100, subtotal / next.from * 100));
+    const goal = next.cost === 0 ? `pour la livraison offerte ${where}` : `pour la livraison ${where} &agrave; ${formatPrice(next.cost)}`;
+    html = `Plus que <strong>${formatPrice(next.from - subtotal)}</strong> ${goal}` +
       `<div class="free-ship-bar"><div style="width:${pct}%"></div></div>`;
-    done = false;
+  } else {
+    html = `Livraison offerte ${where}`; done = true;
   }
   ['freeShipProgress', 'freeShipProgress2'].forEach(id => {
     const el = document.getElementById(id);
