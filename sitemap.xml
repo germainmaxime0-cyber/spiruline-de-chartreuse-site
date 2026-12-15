@@ -160,4 +160,10 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://www.spirulinedechartreuse.com/complements-alimentaires-a-la-mode.html</loc>
+    <lastmod>2027-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
