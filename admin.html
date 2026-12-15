@@ -44,7 +44,7 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .order-error{color:#b23b3b;font-size:12px;margin-top:0.4rem;}
 .empty{color:#999;}
 
-.admin-tabs{display:flex;gap:0.6rem;margin-bottom:1.5rem;}
+.admin-tabs{display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;}
 .admin-tab{background:white;border:1px solid #e0d8cc;color:#555;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;}
 .admin-tab.active{background:#0E7C74;border-color:#0E7C74;color:white;}
 
@@ -65,6 +65,40 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .top-products-table th{text-align:left;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;padding-bottom:0.5rem;border-bottom:1px solid #eee;}
 .top-products-table td{padding:0.5rem 0;border-bottom:1px solid #f5f5f5;}
 .top-products-table td:last-child{text-align:right;font-weight:700;color:#0E7C74;}
+.contacts-panel{background:white;border-radius:12px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:1.2rem;max-width:1100px;}
+.contacts-panel h2{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;margin-bottom:0.6rem;}
+.rgpd-note{background:#fdf6e3;border-left:4px solid #d9a400;border-radius:8px;padding:0.9rem 1.1rem;font-size:13px;line-height:1.6;color:#5a4a1a;margin-bottom:1.2rem;max-width:1100px;}
+.contacts-filters{display:flex;flex-wrap:wrap;gap:0.8rem 1.4rem;align-items:center;font-size:13px;margin-bottom:0.9rem;}
+.contacts-filters input[type=number]{width:64px;padding:6px 8px;border:1px solid #e0d8cc;border-radius:8px;font-size:14px;margin:0 0.3rem;}
+.contacts-filters select,.contacts-filters input[type=search]{padding:7px 10px;border:1px solid #e0d8cc;border-radius:8px;font-size:13px;margin-left:0.3rem;}
+.contacts-filters input[type=search]{min-width:240px;margin-left:0;}
+.inline-check{display:flex;align-items:center;gap:0.4rem;cursor:pointer;}
+.contacts-summary{font-size:14px;color:#333;margin-bottom:0.8rem;}
+.contacts-summary strong{color:#0E7C74;font-size:18px;}
+.contacts-actions{display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;}
+.copy-feedback{font-size:12px;color:#0E7C74;}
+.contacts-table-wrap{overflow-x:auto;max-height:560px;overflow-y:auto;}
+.contacts-table{width:100%;border-collapse:collapse;font-size:13px;}
+.contacts-table th{text-align:left;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;padding:0.4rem 0.6rem 0.5rem 0;border-bottom:1px solid #eee;position:sticky;top:0;background:white;}
+.contacts-table td{padding:0.5rem 0.6rem 0.5rem 0;border-bottom:1px solid #f5f5f5;vertical-align:top;}
+.contacts-table tr.unsub td{color:#aaa;text-decoration:line-through;}
+.contacts-table tr.unsub td:last-child{text-decoration:none;}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin:0 0.3rem 0.2rem 0;white-space:nowrap;}
+.tag-client{background:#E3F5F3;color:#0E7C74;}
+.tag-marche{background:#fdf0d5;color:#a06a00;}
+.tag-unsub{background:#e5e5e5;color:#666;}
+.muted{color:#999;font-size:12px;}
+.link-btn{background:none;border:none;color:#2454a0;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;margin-right:0.6rem;}
+.link-btn.danger{color:#b23b3b;}
+.help-text{font-size:13px;color:#555;line-height:1.6;margin-bottom:0.9rem;}
+.import-row{display:flex;flex-wrap:wrap;gap:0.8rem 1.4rem;align-items:center;font-size:13px;margin-bottom:0.8rem;}
+.import-row input[type=text],.import-row input[type=date]{padding:7px 10px;border:1px solid #e0d8cc;border-radius:8px;font-size:13px;margin-left:0.3rem;}
+#importPaste{width:100%;padding:10px;border:1px solid #e0d8cc;border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:0.8rem;}
+.import-preview{font-size:13px;color:#333;margin-bottom:0.8rem;line-height:1.6;}
+.import-preview table{border-collapse:collapse;font-size:12px;margin-top:0.4rem;}
+.import-preview td,.import-preview th{border:1px solid #eee;padding:3px 8px;text-align:left;}
+.consent-check{font-size:13px;margin-bottom:0.9rem;font-weight:700;}
+@media (max-width:700px){body{padding:1rem;}.contacts-filters input[type=search]{min-width:0;width:100%;}}
 </style>
 </head>
 <body>
@@ -83,6 +117,7 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
   <div class="admin-tabs">
     <button class="admin-tab active" id="tabOrdersBtn">Commandes</button>
     <button class="admin-tab" id="tabStatsBtn">Statistiques &amp; clients</button>
+    <button class="admin-tab" id="tabContactsBtn">Contacts &amp; mails</button>
   </div>
 
   <div id="ordersView">
@@ -130,6 +165,68 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
           <tbody id="topProductsBody"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <div id="contactsView" style="display:none;">
+    <h1>Contacts &amp; mails</h1>
+    <div class="rgpd-note">
+      <strong>Avant d'envoyer un mail à ces adresses :</strong> un client qui a commandé peut recevoir nos
+      nouvelles sur la spiruline, à condition d'avoir été prévenu au moment de la commande et de pouvoir se
+      désinscrire dans chaque mail. Une personne rencontrée sur un marché doit avoir donné son accord
+      (case cochée ou nom inscrit sur une feuille « je veux recevoir vos nouvelles »). Les adresses
+      marquées « désinscrit » ne sont jamais copiées ni exportées.
+    </div>
+
+    <div class="contacts-panel">
+      <div class="contacts-filters">
+        <label>Autour de Grenoble, dans un rayon de
+          <input type="number" id="radiusInput" value="10" min="1" max="200" step="1"> km
+        </label>
+        <label>Origine
+          <select id="sourceSelect">
+            <option value="tous">Clients et marchés</option>
+            <option value="client">Clients (commandes)</option>
+            <option value="marche">Marchés</option>
+          </select>
+        </label>
+        <label class="inline-check"><input type="checkbox" id="includeUnknownCheck"> Ajouter les contacts sans lieu connu</label>
+        <label class="inline-check"><input type="checkbox" id="showAllCheck"> Afficher tout le fichier (sans filtre de distance)</label>
+        <input type="search" id="contactsSearch" placeholder="Rechercher un nom, une adresse, une ville…">
+      </div>
+      <div class="contacts-summary" id="contactsSummary">Chargement…</div>
+      <div class="contacts-actions">
+        <button type="button" class="send-btn" id="copyEmailsBtn">Copier les adresses</button>
+        <button type="button" class="send-btn" id="exportContactsBtn">Télécharger la sélection (CSV)</button>
+        <span class="copy-feedback" id="copyFeedback"></span>
+      </div>
+      <div class="contacts-table-wrap">
+        <table class="contacts-table">
+          <thead><tr><th>Adresse mail</th><th>Nom</th><th>Commune</th><th>Distance</th><th>Origine</th><th></th></tr></thead>
+          <tbody id="contactsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="contacts-panel">
+      <h2>Ajouter des adresses récupérées sur un marché</h2>
+      <p class="help-text">Choisissez un fichier Excel ou CSV, ou collez directement les lignes copiées depuis Excel.
+        La colonne des adresses mail est trouvée toute seule ; les colonnes « Prénom », « Nom », « Code postal »
+        et « Ville » sont reprises si elles existent (le code postal et la ville servent à calculer la distance).
+        Une adresse déjà présente est mise à jour, pas doublée.</p>
+      <div class="import-row">
+        <input type="file" id="importFile" accept=".csv,.txt,.xlsx,.xls,.ods">
+      </div>
+      <textarea id="importPaste" rows="5" placeholder="… ou collez ici vos lignes (une personne par ligne)"></textarea>
+      <div class="import-row">
+        <label>Marché <input type="text" id="importMarche" placeholder="ex. Marché de Crolles"></label>
+        <label>Date de collecte <input type="date" id="importDate"></label>
+      </div>
+      <div class="import-preview" id="importPreview"></div>
+      <label class="inline-check consent-check"><input type="checkbox" id="importConsent">
+        Je confirme que ces personnes ont accepté de recevoir les mails de Spiruline de Chartreuse.</label>
+      <button type="button" class="send-btn" id="importBtn" disabled>Importer</button>
+      <p class="order-error" id="importError"></p>
     </div>
   </div>
 </div>
@@ -180,18 +277,19 @@ async function login() {
   }
 }
 
-document.getElementById('tabOrdersBtn').addEventListener('click', () => {
-  document.getElementById('tabOrdersBtn').classList.add('active');
-  document.getElementById('tabStatsBtn').classList.remove('active');
-  ordersView.style.display = 'block';
-  statsView.style.display = 'none';
-});
-document.getElementById('tabStatsBtn').addEventListener('click', () => {
-  document.getElementById('tabStatsBtn').classList.add('active');
-  document.getElementById('tabOrdersBtn').classList.remove('active');
-  ordersView.style.display = 'none';
-  statsView.style.display = 'block';
-  loadStats();
+const ADMIN_TABS = [
+  { btn: 'tabOrdersBtn', view: 'ordersView' },
+  { btn: 'tabStatsBtn', view: 'statsView', onShow: () => loadStats() },
+  { btn: 'tabContactsBtn', view: 'contactsView', onShow: () => loadContacts() },
+];
+ADMIN_TABS.forEach((tab) => {
+  document.getElementById(tab.btn).addEventListener('click', () => {
+    ADMIN_TABS.forEach((t) => {
+      document.getElementById(t.btn).classList.toggle('active', t === tab);
+      document.getElementById(t.view).style.display = t === tab ? 'block' : 'none';
+    });
+    if (tab.onShow) tab.onShow();
+  });
 });
 
 const STATUS_LABELS = { a_traiter: 'À traiter', envoye: 'Envoyé à Boxtal', erreur: 'Erreur', annulee: 'Annulée', en_attente_paiement: 'En attente de paiement' };
@@ -520,6 +618,360 @@ document.querySelectorAll('.period-tab').forEach((btn) => {
 });
 document.getElementById('compareYearsCheckbox').addEventListener('change', () => {
   renderEvolutionChart(currentPeriod);
+});
+
+// --- Contacts & mails ---
+
+let contactsData = [];
+
+async function loadContacts() {
+  document.getElementById('contactsSummary').textContent = 'Chargement…';
+  const res = await fetch('/api/admin-contacts');
+  if (res.status === 401) {
+    adminApp.style.display = 'none';
+    loginBox.style.display = 'block';
+    return;
+  }
+  const data = await res.json().catch(() => ({}));
+  contactsData = data.contacts || [];
+  renderContacts();
+}
+
+// Contacts qui correspondent aux filtres (désinscrits compris : ils restent affichés, barrés).
+function filteredContacts() {
+  const radius = parseFloat(document.getElementById('radiusInput').value) || 10;
+  const source = document.getElementById('sourceSelect').value;
+  const includeUnknown = document.getElementById('includeUnknownCheck').checked;
+  const showAll = document.getElementById('showAllCheck').checked;
+  const q = document.getElementById('contactsSearch').value.trim().toLowerCase();
+
+  return contactsData.filter((c) => {
+    if (source === 'client' && !c.client) return false;
+    if (source === 'marche' && !c.marche) return false;
+    if (!showAll) {
+      const known = c.distanceKm != null || c.horsZone;
+      if (!known) { if (!includeUnknown) return false; }
+      else if (c.horsZone || c.distanceKm > radius) return false;
+    }
+    if (q) {
+      const hay = [c.email, c.prenom, c.nom, c.ville, c.codePostal, c.commune, c.marche && c.marche.lieu].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    const da = a.distanceKm == null ? (a.horsZone ? 9999 : 99999) : a.distanceKm;
+    const db = b.distanceKm == null ? (b.horsZone ? 9999 : 99999) : b.distanceKm;
+    return da - db || a.email.localeCompare(b.email);
+  });
+}
+
+function formatShortDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('fr-FR');
+}
+
+function describeDistance(c) {
+  if (c.distanceKm != null) {
+    const approx = c.precision === 'code-postal' ? ' <span class="muted" title="Seul le code postal est reconnu : distance moyenne des communes de ce code postal">env.</span>' : '';
+    return `${c.distanceKm.toFixed(1).replace('.', ',')} km${approx}`;
+  }
+  if (c.horsZone) return '<span class="muted">Hors Isère/Savoie</span>';
+  return c.retraitFerme && !c.ville ? '<span class="muted">Retrait à la ferme, adresse inconnue</span>' : '<span class="muted">Lieu inconnu</span>';
+}
+
+function renderContacts() {
+  const list = filteredContacts();
+  const active = list.filter((c) => !c.desinscritLe);
+  const unsub = list.length - active.length;
+  const radius = parseFloat(document.getElementById('radiusInput').value) || 10;
+  const showAll = document.getElementById('showAllCheck').checked;
+  const clients = contactsData.filter((c) => c.client).length;
+  const marches = contactsData.filter((c) => c.marche).length;
+
+  document.getElementById('contactsSummary').innerHTML =
+    `<strong>${active.length}</strong> adresse${active.length > 1 ? 's' : ''} ${showAll ? 'dans le fichier' : `à ${radius} km ou moins de Grenoble`}` +
+    (unsub ? ` <span class="muted">(+ ${unsub} désinscrite${unsub > 1 ? 's' : ''}, non copiée${unsub > 1 ? 's' : ''})</span>` : '') +
+    `<br><span class="muted">Fichier complet : ${contactsData.length} adresses (${clients} clients, ${marches} contacts de marché).</span>`;
+
+  const tbody = document.getElementById('contactsBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune adresse pour ces critères.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((c) => {
+    const tags = [];
+    if (c.client) tags.push(`<span class="tag tag-client">Client · ${c.nbCommandes} commande${c.nbCommandes > 1 ? 's' : ''}</span>`);
+    if (c.marche) tags.push(`<span class="tag tag-marche">${c.marche.lieu ? (/^march/i.test(c.marche.lieu) ? '' : 'Marché · ') + escapeHtml(c.marche.lieu) : 'Marché'}</span>`);
+    if (c.desinscritLe) tags.push(`<span class="tag tag-unsub">Désinscrit le ${formatShortDate(c.desinscritLe)}</span>`);
+    const place = c.commune || [c.codePostal, c.ville].filter(Boolean).join(' ');
+    const actions = [
+      `<button class="link-btn" data-unsub="${escapeHtml(c.email)}" data-value="${c.desinscritLe ? 'false' : 'true'}">${c.desinscritLe ? 'Réinscrire' : 'Désinscrire'}</button>`,
+      c.marche && !c.client ? `<button class="link-btn danger" data-delete="${escapeHtml(c.email)}">Supprimer</button>` : '',
+    ].join('');
+    return `<tr class="${c.desinscritLe ? 'unsub' : ''}">
+      <td>${escapeHtml(c.email)}</td>
+      <td>${escapeHtml([c.prenom, c.nom].filter(Boolean).join(' '))}</td>
+      <td>${escapeHtml(place)}${c.codePostal && c.commune ? ` <span class="muted">${escapeHtml(c.codePostal)}</span>` : ''}</td>
+      <td>${describeDistance(c)}</td>
+      <td>${tags.join('')}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('[data-unsub]').forEach((btn) => {
+    btn.addEventListener('click', () => contactAction({ action: 'desinscrire', email: btn.dataset.unsub, desinscrit: btn.dataset.value === 'true' }));
+  });
+  tbody.querySelectorAll('[data-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!confirm(`Supprimer définitivement ${btn.dataset.delete} du fichier ?`)) return;
+      contactAction({ action: 'supprimer', email: btn.dataset.delete });
+    });
+  });
+}
+
+async function contactAction(payload) {
+  const res = await fetch('/api/admin-contacts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    alert((data && data.error) || 'Erreur, réessayez.');
+  }
+  loadContacts();
+}
+
+['radiusInput', 'sourceSelect', 'includeUnknownCheck', 'showAllCheck', 'contactsSearch'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', renderContacts);
+  document.getElementById(id).addEventListener('change', renderContacts);
+});
+
+document.getElementById('copyEmailsBtn').addEventListener('click', async () => {
+  const emails = filteredContacts().filter((c) => !c.desinscritLe).map((c) => c.email);
+  const feedback = document.getElementById('copyFeedback');
+  if (!emails.length) { feedback.textContent = 'Aucune adresse à copier.'; return; }
+  const text = emails.join(', ');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  feedback.textContent = `${emails.length} adresse${emails.length > 1 ? 's' : ''} copiée${emails.length > 1 ? 's' : ''}. À coller dans le champ « Cci » de votre mail (jamais dans « À »), pour que personne ne voie les adresses des autres.`;
+});
+
+function csvCell(value) {
+  const str = value == null ? '' : String(value);
+  return /[;"\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+
+document.getElementById('exportContactsBtn').addEventListener('click', () => {
+  const rows = filteredContacts().filter((c) => !c.desinscritLe);
+  const header = ['Email', 'Prénom', 'Nom', 'Code postal', 'Ville', 'Commune reconnue', 'Distance de Grenoble (km)', 'Client', 'Nombre de commandes', 'Dernière commande', 'Marché', 'Date de collecte'];
+  const lines = [header.join(';')].concat(rows.map((c) => [
+    c.email, c.prenom, c.nom, c.codePostal, c.ville, c.commune,
+    c.distanceKm != null ? c.distanceKm.toFixed(1).replace('.', ',') : (c.horsZone ? 'hors Isère/Savoie' : ''),
+    c.client ? 'oui' : 'non', c.nbCommandes || '', formatShortDate(c.derniereCommande),
+    c.marche ? c.marche.lieu : '', c.marche ? c.marche.dateCollecte : '',
+  ].map(csvCell).join(';')));
+  const blob = new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  const radius = parseFloat(document.getElementById('radiusInput').value) || 10;
+  a.href = URL.createObjectURL(blob);
+  a.download = document.getElementById('showAllCheck').checked ? 'contacts-spiruline.csv' : `contacts-${radius}km-grenoble.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// --- Import d'un tableau (marchés) ---
+
+const IMPORT_EMAIL_RE = /^[^\s@;,<>"]+@[^\s@;,<>"]+\.[a-z]{2,}$/i;
+let importRows = [];
+
+function normHeader(h) {
+  return String(h || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+function guessColumn(header) {
+  const h = normHeader(header);
+  if (!h) return null;
+  if (/mail|courriel/.test(h)) return 'email';
+  if (/prenom|first/.test(h)) return 'prenom';
+  if (/^nom|name|nom de famille/.test(h)) return 'nom';
+  if (/code ?postal|^cp$|postal|zip/.test(h)) return 'codePostal';
+  if (/ville|commune|localite|city/.test(h)) return 'ville';
+  if (/marche|lieu/.test(h)) return 'marche';
+  if (/date/.test(h)) return 'dateCollecte';
+  return null;
+}
+
+// Découpe un texte CSV / collé depuis Excel (séparateur ; , ou tabulation, guillemets gérés).
+function parseDelimited(text) {
+  const firstLine = text.split(/\r?\n/).find((l) => l.trim()) || '';
+  const sep = ['\t', ';', ','].map((d) => [d, firstLine.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"' && cell === '') inQuotes = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter((r) => r.some((c) => String(c).trim()));
+}
+
+// Transforme un tableau (lignes × colonnes) en contacts { email, prenom, nom, codePostal, ville, ... }.
+function rowsToContacts(table) {
+  if (!table.length) return { contacts: [], invalid: 0, columns: {} };
+  const isEmail = (v) => IMPORT_EMAIL_RE.test(String(v || '').trim());
+  const first = table[0];
+  const hasHeader = !first.some(isEmail) && first.some((h) => guessColumn(h));
+  const width = Math.max(...table.map((r) => r.length));
+  const columns = {};
+  if (hasHeader) {
+    first.forEach((h, i) => { const key = guessColumn(h); if (key && !(key in columns)) columns[key] = i; });
+  }
+  const body = hasHeader ? table.slice(1) : table;
+  // Pas d'en-tête « mail » : on prend la colonne qui contient le plus d'adresses mail.
+  if (!('email' in columns)) {
+    let best = -1, bestCount = 0;
+    for (let i = 0; i < width; i++) {
+      const n = body.filter((r) => isEmail(r[i])).length;
+      if (n > bestCount) { best = i; bestCount = n; }
+    }
+    if (best >= 0) columns.email = best;
+  }
+  if (!('codePostal' in columns) && !hasHeader) {
+    for (let i = 0; i < width; i++) {
+      if (i !== columns.email && body.filter((r) => /^\d{5}$/.test(String(r[i] || '').trim())).length > body.length / 2) { columns.codePostal = i; break; }
+    }
+  }
+  if (!('email' in columns)) return { contacts: [], invalid: body.length, columns };
+
+  const contacts = [];
+  let invalid = 0;
+  for (const r of body) {
+    const email = String(r[columns.email] || '').trim().toLowerCase();
+    if (!isEmail(email)) { invalid++; continue; }
+    const pick = (k) => (k in columns ? String(r[columns[k]] == null ? '' : r[columns[k]]).trim() : '');
+    let cp = pick('codePostal');
+    if (/^\d{4}$/.test(cp)) cp = '0' + cp; // Excel enlève le 0 des codes postaux (01…09)
+    contacts.push({ email, prenom: pick('prenom'), nom: pick('nom'), codePostal: cp, ville: pick('ville'), marche: pick('marche'), dateCollecte: pick('dateCollecte') });
+  }
+  return { contacts, invalid, columns, header: hasHeader ? first : null };
+}
+
+const COLUMN_LABELS = { email: 'Adresse mail', prenom: 'Prénom', nom: 'Nom', codePostal: 'Code postal', ville: 'Ville', marche: 'Marché', dateCollecte: 'Date' };
+
+function showImportPreview(result) {
+  importRows = result.contacts;
+  const unique = new Set(importRows.map((c) => c.email)).size;
+  const preview = document.getElementById('importPreview');
+  if (!importRows.length) {
+    preview.innerHTML = '<span class="order-error">Aucune adresse mail trouvée dans ce tableau.</span>';
+  } else {
+    const found = Object.keys(result.columns).map((k) => COLUMN_LABELS[k]).join(', ');
+    const sample = importRows.slice(0, 5).map((c) => `<tr><td>${escapeHtml(c.email)}</td><td>${escapeHtml([c.prenom, c.nom].filter(Boolean).join(' '))}</td><td>${escapeHtml([c.codePostal, c.ville].filter(Boolean).join(' '))}</td></tr>`).join('');
+    preview.innerHTML = `<strong>${unique} adresse${unique > 1 ? 's' : ''} prête${unique > 1 ? 's' : ''} à importer</strong>` +
+      (importRows.length > unique ? ` (${importRows.length - unique} en double dans le tableau)` : '') +
+      (result.invalid ? `, ${result.invalid} ligne${result.invalid > 1 ? 's' : ''} sans adresse valide ignorée${result.invalid > 1 ? 's' : ''}` : '') +
+      `.<br><span class="muted">Colonnes reconnues : ${escapeHtml(found)}.</span>` +
+      `<table><tr><th>Adresse</th><th>Nom</th><th>Lieu</th></tr>${sample}</table>`;
+  }
+  updateImportButton();
+}
+
+function updateImportButton() {
+  document.getElementById('importBtn').disabled = !(importRows.length && document.getElementById('importConsent').checked);
+}
+
+let xlsxLoading = null;
+function loadXlsxLibrary() {
+  if (window.XLSX) return Promise.resolve();
+  if (!xlsxLoading) {
+    xlsxLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      s.onload = resolve;
+      s.onerror = () => { xlsxLoading = null; reject(new Error('xlsx')); };
+      document.head.appendChild(s);
+    });
+  }
+  return xlsxLoading;
+}
+
+document.getElementById('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  document.getElementById('importError').textContent = '';
+  if (!file) return;
+  document.getElementById('importPaste').value = '';
+  try {
+    let table;
+    if (/\.(xlsx|xls|ods)$/i.test(file.name)) {
+      await loadXlsxLibrary();
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      table = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' }).filter((r) => r.some((c) => String(c).trim()));
+    } else {
+      table = parseDelimited(await file.text());
+    }
+    showImportPreview(rowsToContacts(table));
+  } catch (err) {
+    document.getElementById('importError').textContent = 'Impossible de lire ce fichier. Essayez de l\'enregistrer en CSV depuis Excel, ou copiez-collez les lignes dans la zone de texte.';
+  }
+});
+
+document.getElementById('importPaste').addEventListener('input', (e) => {
+  document.getElementById('importFile').value = '';
+  const text = e.target.value;
+  if (!text.trim()) { importRows = []; document.getElementById('importPreview').innerHTML = ''; updateImportButton(); return; }
+  showImportPreview(rowsToContacts(parseDelimited(text)));
+});
+
+document.getElementById('importConsent').addEventListener('change', updateImportButton);
+
+document.getElementById('importBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('importBtn');
+  const errorEl = document.getElementById('importError');
+  errorEl.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Import en cours…';
+  try {
+    const res = await fetch('/api/admin-contacts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'import',
+        contacts: importRows,
+        marche: document.getElementById('importMarche').value,
+        dateCollecte: document.getElementById('importDate').value,
+        consentement: document.getElementById('importConsent').checked,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { errorEl.textContent = data.error || 'Erreur pendant l\'import.'; return; }
+    document.getElementById('importPreview').innerHTML =
+      `<strong style="color:#0E7C74;">Import terminé : ${data.added} nouvelle${data.added > 1 ? 's' : ''} adresse${data.added > 1 ? 's' : ''}, ${data.updated} mise${data.updated > 1 ? 's' : ''} à jour.</strong>`;
+    importRows = [];
+    document.getElementById('importFile').value = '';
+    document.getElementById('importPaste').value = '';
+    document.getElementById('importConsent').checked = false;
+    loadContacts();
+  } finally {
+    btn.textContent = 'Importer';
+    updateImportButton();
+  }
 });
 </script>
 </body>
