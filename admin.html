@@ -72,6 +72,14 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .contacts-filters input[type=number]{width:64px;padding:6px 8px;border:1px solid #e0d8cc;border-radius:8px;font-size:14px;margin:0 0.3rem;}
 .contacts-filters select,.contacts-filters input[type=search]{padding:7px 10px;border:1px solid #e0d8cc;border-radius:8px;font-size:13px;margin-left:0.3rem;}
 .contacts-filters input[type=search]{min-width:240px;margin-left:0;}
+.place-picker{position:relative;display:flex;align-items:center;gap:0.4rem;}
+.place-picker input{padding:7px 10px;border:1px solid #e0d8cc;border-radius:8px;font-size:14px;width:220px;}
+.place-suggestions{position:absolute;top:100%;left:0;right:0;margin-top:4px;list-style:none;background:white;border:1px solid #e0d8cc;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:10;max-height:280px;overflow-y:auto;}
+.place-suggestions li{padding:8px 12px;cursor:pointer;font-size:13px;}
+.place-suggestions li:hover,.place-suggestions li.active{background:#E3F5F3;}
+.place-suggestions li .muted{margin-left:0.4rem;}
+.radius-picker{display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;}
+.radius-picker .period-tab{padding:6px 12px;}
 .inline-check{display:flex;align-items:center;gap:0.4rem;cursor:pointer;}
 .contacts-summary{font-size:14px;color:#333;margin-bottom:0.8rem;}
 .contacts-summary strong{color:#0E7C74;font-size:18px;}
@@ -180,9 +188,18 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 
     <div class="contacts-panel">
       <div class="contacts-filters">
-        <label>Autour de Grenoble, dans un rayon de
-          <input type="number" id="radiusInput" value="10" min="1" max="200" step="1"> km
-        </label>
+        <div class="place-picker">
+          <label for="placeInput">Autour de</label>
+          <input type="text" id="placeInput" value="Grenoble" autocomplete="off" placeholder="Code postal ou ville">
+          <ul class="place-suggestions" id="placeSuggestions" hidden></ul>
+        </div>
+        <div class="radius-picker">
+          <span>dans un rayon de</span>
+          <button type="button" class="period-tab active" data-radius="10">10 km</button>
+          <button type="button" class="period-tab" data-radius="20">20 km</button>
+          <button type="button" class="period-tab" data-radius="30">30 km</button>
+          <input type="number" id="radiusInput" value="10" min="1" max="1000" step="1" aria-label="Rayon en km"> km
+        </div>
         <label>Origine
           <select id="sourceSelect">
             <option value="tous">Clients et marchés</option>
@@ -623,6 +640,20 @@ document.getElementById('compareYearsCheckbox').addEventListener('change', () =>
 // --- Contacts & mails ---
 
 let contactsData = [];
+// Point de départ du filtre par distance (Grenoble par défaut), choisi dans le champ « Autour de ».
+let center = { nom: 'Grenoble', codesPostaux: ['38000'], lat: 45.1832, lon: 5.7213 };
+
+function distanceKm(a, b) {
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+function centerLabel() {
+  return center.nom;
+}
 
 async function loadContacts() {
   document.getElementById('contactsSummary').textContent = 'Chargement…';
@@ -645,13 +676,13 @@ function filteredContacts() {
   const showAll = document.getElementById('showAllCheck').checked;
   const q = document.getElementById('contactsSearch').value.trim().toLowerCase();
 
+  contactsData.forEach((c) => { c.distanceKm = c.lat != null ? Math.round(distanceKm(center, c) * 10) / 10 : null; });
   return contactsData.filter((c) => {
     if (source === 'client' && !c.client) return false;
     if (source === 'marche' && !c.marche) return false;
     if (!showAll) {
-      const known = c.distanceKm != null || c.horsZone;
-      if (!known) { if (!includeUnknown) return false; }
-      else if (c.horsZone || c.distanceKm > radius) return false;
+      if (c.distanceKm == null) { if (!includeUnknown) return false; }
+      else if (c.distanceKm > radius) return false;
     }
     if (q) {
       const hay = [c.email, c.prenom, c.nom, c.ville, c.codePostal, c.commune, c.marche && c.marche.lieu].join(' ').toLowerCase();
@@ -659,9 +690,9 @@ function filteredContacts() {
     }
     return true;
   }).sort((a, b) => {
-    const da = a.distanceKm == null ? (a.horsZone ? 9999 : 99999) : a.distanceKm;
-    const db = b.distanceKm == null ? (b.horsZone ? 9999 : 99999) : b.distanceKm;
-    return da - db || a.email.localeCompare(b.email);
+    const da = a.distanceKm == null ? Infinity : a.distanceKm;
+    const db = b.distanceKm == null ? Infinity : b.distanceKm;
+    return (da === db ? 0 : da - db) || a.email.localeCompare(b.email);
   });
 }
 
@@ -677,8 +708,8 @@ function describeDistance(c) {
     const approx = c.precision === 'code-postal' ? ' <span class="muted" title="Seul le code postal est reconnu : distance moyenne des communes de ce code postal">env.</span>' : '';
     return `${c.distanceKm.toFixed(1).replace('.', ',')} km${approx}`;
   }
-  if (c.horsZone) return '<span class="muted">Hors Isère/Savoie</span>';
-  return c.retraitFerme && !c.ville ? '<span class="muted">Retrait à la ferme, adresse inconnue</span>' : '<span class="muted">Lieu inconnu</span>';
+  if (c.retraitFerme && !c.ville && !c.codePostal) return '<span class="muted">Retrait à la ferme, adresse inconnue</span>';
+  return c.ville || c.codePostal ? '<span class="muted">Lieu non reconnu</span>' : '<span class="muted">Lieu inconnu</span>';
 }
 
 function renderContacts() {
@@ -691,7 +722,7 @@ function renderContacts() {
   const marches = contactsData.filter((c) => c.marche).length;
 
   document.getElementById('contactsSummary').innerHTML =
-    `<strong>${active.length}</strong> adresse${active.length > 1 ? 's' : ''} ${showAll ? 'dans le fichier' : `à ${radius} km ou moins de Grenoble`}` +
+    `<strong>${active.length}</strong> adresse${active.length > 1 ? 's' : ''} ${showAll ? 'dans le fichier' : `à ${radius} km ou moins de ${escapeHtml(centerLabel())}`}` +
     (unsub ? ` <span class="muted">(+ ${unsub} désinscrite${unsub > 1 ? 's' : ''}, non copiée${unsub > 1 ? 's' : ''})</span>` : '') +
     `<br><span class="muted">Fichier complet : ${contactsData.length} adresses (${clients} clients, ${marches} contacts de marché).</span>`;
 
@@ -744,6 +775,79 @@ async function contactAction(payload) {
   loadContacts();
 }
 
+// Choix du rayon : boutons 10 / 20 / 30 km ou valeur libre.
+document.querySelectorAll('[data-radius]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.getElementById('radiusInput').value = btn.dataset.radius;
+    syncRadiusButtons();
+    renderContacts();
+  });
+});
+function syncRadiusButtons() {
+  const v = document.getElementById('radiusInput').value;
+  document.querySelectorAll('[data-radius]').forEach((b) => b.classList.toggle('active', b.dataset.radius === v));
+}
+document.getElementById('radiusInput').addEventListener('input', syncRadiusButtons);
+
+// Choix du point de départ : on tape un code postal ou un nom de ville, on choisit dans la liste.
+const placeInput = document.getElementById('placeInput');
+const placeSuggestions = document.getElementById('placeSuggestions');
+let placeResults = [];
+let placeActive = -1;
+let placeTimer = null;
+
+function formatPlace(p) {
+  const cps = p.codesPostaux.length > 3 ? `${p.codesPostaux[0]}…` : p.codesPostaux.join(', ');
+  return `${escapeHtml(p.nom)}<span class="muted">${escapeHtml(cps)}</span>`;
+}
+
+function showPlaceSuggestions() {
+  if (!placeResults.length) {
+    placeSuggestions.innerHTML = placeInput.value.trim().length >= 2 ? '<li class="muted">Aucune commune trouvée</li>' : '';
+    placeSuggestions.hidden = placeInput.value.trim().length < 2;
+    return;
+  }
+  placeSuggestions.innerHTML = placeResults.map((p, i) => `<li data-i="${i}" class="${i === placeActive ? 'active' : ''}">${formatPlace(p)}</li>`).join('');
+  placeSuggestions.hidden = false;
+  placeSuggestions.querySelectorAll('[data-i]').forEach((li) => {
+    li.addEventListener('mousedown', (e) => { e.preventDefault(); choosePlace(placeResults[li.dataset.i]); });
+  });
+}
+
+function choosePlace(p) {
+  center = p;
+  placeInput.value = p.nom;
+  placeSuggestions.hidden = true;
+  placeResults = [];
+  renderContacts();
+}
+
+placeInput.addEventListener('input', () => {
+  clearTimeout(placeTimer);
+  const q = placeInput.value.trim();
+  if (q.length < 2) { placeResults = []; showPlaceSuggestions(); return; }
+  placeTimer = setTimeout(async () => {
+    const res = await fetch('/api/admin-contacts?lieu=' + encodeURIComponent(q));
+    const data = await res.json().catch(() => ({}));
+    if (placeInput.value.trim() !== q) return;
+    placeResults = data.lieux || [];
+    placeActive = placeResults.length ? 0 : -1;
+    showPlaceSuggestions();
+  }, 200);
+});
+placeInput.addEventListener('keydown', (e) => {
+  if (placeSuggestions.hidden || !placeResults.length) return;
+  if (e.key === 'ArrowDown') { placeActive = Math.min(placeActive + 1, placeResults.length - 1); showPlaceSuggestions(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { placeActive = Math.max(placeActive - 1, 0); showPlaceSuggestions(); e.preventDefault(); }
+  else if (e.key === 'Enter' && placeActive >= 0) { choosePlace(placeResults[placeActive]); e.preventDefault(); }
+  else if (e.key === 'Escape') { placeSuggestions.hidden = true; }
+});
+placeInput.addEventListener('blur', () => {
+  placeSuggestions.hidden = true;
+  if (placeInput.value.trim() !== center.nom) placeInput.value = center.nom;
+});
+placeInput.addEventListener('focus', () => placeInput.select());
+
 ['radiusInput', 'sourceSelect', 'includeUnknownCheck', 'showAllCheck', 'contactsSearch'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderContacts);
   document.getElementById(id).addEventListener('change', renderContacts);
@@ -770,10 +874,10 @@ function csvCell(value) {
 
 document.getElementById('exportContactsBtn').addEventListener('click', () => {
   const rows = filteredContacts().filter((c) => !c.desinscritLe);
-  const header = ['Email', 'Prénom', 'Nom', 'Code postal', 'Ville', 'Commune reconnue', 'Distance de Grenoble (km)', 'Client', 'Nombre de commandes', 'Dernière commande', 'Marché', 'Date de collecte'];
+  const header = ['Email', 'Prénom', 'Nom', 'Code postal', 'Ville', 'Commune reconnue', `Distance de ${centerLabel()} (km)`, 'Client', 'Nombre de commandes', 'Dernière commande', 'Marché', 'Date de collecte'];
   const lines = [header.join(';')].concat(rows.map((c) => [
     c.email, c.prenom, c.nom, c.codePostal, c.ville, c.commune,
-    c.distanceKm != null ? c.distanceKm.toFixed(1).replace('.', ',') : (c.horsZone ? 'hors Isère/Savoie' : ''),
+    c.distanceKm != null ? c.distanceKm.toFixed(1).replace('.', ',') : '',
     c.client ? 'oui' : 'non', c.nbCommandes || '', formatShortDate(c.derniereCommande),
     c.marche ? c.marche.lieu : '', c.marche ? c.marche.dateCollecte : '',
   ].map(csvCell).join(';')));
@@ -781,7 +885,7 @@ document.getElementById('exportContactsBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   const radius = parseFloat(document.getElementById('radiusInput').value) || 10;
   a.href = URL.createObjectURL(blob);
-  a.download = document.getElementById('showAllCheck').checked ? 'contacts-spiruline.csv' : `contacts-${radius}km-grenoble.csv`;
+  a.download = document.getElementById('showAllCheck').checked ? 'contacts-spiruline.csv' : `contacts-${radius}km-${centerLabel().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });

@@ -1,16 +1,17 @@
 // Onglet « Contacts & mails » de /admin.html.
 //
 // GET  : liste fusionnée des adresses mail des clients (tirées des commandes, hors commandes
-//        annulées) et des contacts récupérés sur les marchés, avec la commune et la distance à
-//        Grenoble à vol d'oiseau (calculée à partir du code postal et de la ville, voir _geo.js).
-//        Le filtre par rayon est fait dans la page, pour pouvoir changer le rayon sans recharger.
+//        annulées) et des contacts récupérés sur les marchés, avec la commune et ses coordonnées
+//        (trouvées à partir du code postal et de la ville, voir _geo.js). Le calcul de distance et
+//        le filtre par rayon sont faits dans la page, pour changer de point de départ sans recharger.
+// GET ?lieu=38000 ou ?lieu=Crolles : communes correspondantes, pour choisir le point de départ.
 // POST : { action: 'import', contacts: [...], marche, dateCollecte, consentement: true }
 //        { action: 'desinscrire', email, desinscrit: true|false }
 //        { action: 'supprimer', email }   (contacts de marché seulement)
 
 const { requireAuth } = require('./_auth');
 const { listOrders } = require('./_orders');
-const { locate } = require('./_geo');
+const { locate, searchPlaces } = require('./_geo');
 const {
   cleanEmail, listMarketContacts, saveMarketContacts, deleteMarketContact, listUnsubscribed, setUnsubscribed,
 } = require('./_contacts');
@@ -76,8 +77,8 @@ async function buildContacts() {
     return {
       ...c,
       commune: loc && loc.commune ? loc.commune : '',
-      distanceKm: loc && loc.distanceKm != null ? Math.round(loc.distanceKm * 10) / 10 : null,
-      horsZone: !!(loc && loc.horsZone),
+      lat: loc ? Math.round(loc.lat * 10000) / 10000 : null,
+      lon: loc ? Math.round(loc.lon * 10000) / 10000 : null,
       precision: loc && loc.precision ? loc.precision : null,
       desinscritLe: unsubscribed.get(c.email) || null,
     };
@@ -126,6 +127,9 @@ module.exports = async (req, res) => {
   if (!requireAuth(req, res)) return;
 
   try {
+    if (req.method === 'GET' && req.query && req.query.lieu != null) {
+      return res.status(200).json({ lieux: searchPlaces(String(req.query.lieu).slice(0, 60)) });
+    }
     if (req.method === 'GET') {
       return res.status(200).json({ contacts: await buildContacts() });
     }
