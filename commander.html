@@ -196,6 +196,7 @@ a{text-decoration:none;}
 .promo-message.ok{color:#0E7C74;}
 .promo-message.error{color:#b23b3b;}
 .auto-discount-note{font-size:12px;color:#0E7C74;font-weight:700;margin-top:0.7rem;}
+.promo-ico{width:16px;height:16px;display:inline-block;vertical-align:-3px;}
 .cart-footer{padding:1.5rem;border-top:1px solid #e8e4d9;}
 .cart-steps{display:flex;gap:0.4rem;padding:0.7rem 1.5rem;background:#F0EBE0;font-size:12px;font-weight:700;color:#999;border-bottom:1px solid #e8e4d9;}
 .cart-steps span{flex:1;text-align:center;padding:4px 0;border-bottom:2px solid transparent;}
@@ -736,7 +737,7 @@ a{text-decoration:none;}
   </div>
 </footer>
 <div class="foot-bottom">
-  <p>&copy; 2025 GAEC Char'Algue &mdash; Spiruline de Chartreuse &mdash; SIRET 83044121800013 &mdash; TVA FR13830441218 &mdash; H&eacute;bergeur&nbsp;: Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
+  <p>&copy; 2027 GAEC Char'Algue &mdash; Spiruline de Chartreuse &mdash; SIRET 83044121800013 &mdash; TVA FR13830441218 &mdash; H&eacute;bergeur&nbsp;: Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
 </div>
 
 <script>
@@ -1698,7 +1699,7 @@ function renderAccountSection() {
       </div>
       ${customerState.hasOrdered
         ? (customerState.welcomeUsedByHousehold ? `<p class="auto-discount-note" style="color:#777;font-weight:400;">La réduction de bienvenue (-10%, une fois par foyer) a déjà été utilisée avec cet email, ce téléphone ou cette adresse.</p>` : '')
-        : `<p class="auto-discount-note">&#127881; -10% appliqué automatiquement sur votre première commande</p>`}`;
+        : `<p class="auto-discount-note"><img class="promo-ico" src="images/icone-promo.png" width="16" height="16" alt=""> -10% appliqué automatiquement sur votre première commande</p>`}`;
 
     document.getElementById('deliveryChoice').addEventListener('change', applyDeliveryChoice);
 
@@ -1711,7 +1712,7 @@ function renderAccountSection() {
 
   el.innerHTML = `
     <div class="account-perk-box">
-      <span class="perk-title">&#127873; -10&nbsp;% sur cette commande</span> (soit <strong id="accountPerkSaving"></strong>) en créant un compte gratuit. Facultatif.
+      <span class="perk-title"><img class="promo-ico" src="images/icone-promo.png" width="16" height="16" alt=""> -10&nbsp;% sur cette commande</span> (soit <strong id="accountPerkSaving"></strong>) en créant un compte gratuit. Facultatif.
       <div class="perk-links">
         <button type="button" data-open-signup>Créer mon compte</button>
         <button type="button" data-open-login>Déjà client ? Se connecter</button>
