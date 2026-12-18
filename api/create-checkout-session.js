@@ -102,7 +102,11 @@ module.exports = async (req, res) => {
       line_items.push({
         price_data: {
           currency: 'eur',
-          product_data: { name: `${product.name} — ${variant.weight}` },
+          product_data: {
+            name: `${product.name} — ${variant.weight}`,
+            // Comprimés de 0,5 g : 2 comprimés par gramme. Affiché sous le nom sur la page de paiement Stripe.
+            ...(item.productId.endsWith('-comprimes') ? { description: `Environ ${(variant.netG * 2).toLocaleString('fr-FR')} comprimés de 0,5 g` } : {}),
+          },
           unit_amount: Math.round(discountedUnitPrice * 100),
         },
         quantity,
