@@ -233,6 +233,15 @@ a.blog-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.
 .post-table thead th{background:#0E7C74;color:white;}
 .post-cta{font-family:'Lato',sans-serif;font-size:16px;background:#CBEEEA;border-radius:12px;padding:1rem 1.3rem;}
 .post-cta a{font-weight:700;text-decoration:none !important;}
+.post-refs{font-size:15px;line-height:1.6;padding-left:1.4rem;}
+.post-refs li{margin-bottom:.6rem;}
+.post-refs a{word-break:break-all;}
+.post-related{background:#F4FAF9;border:2px solid #CBEEEA;border-radius:16px;padding:1.5rem 1.8rem;margin-top:3rem;}
+.post-related-title{font-family:'Playfair Display',serif;font-size:21px;color:#1a1a1a;margin-bottom:0.6rem !important;}
+.post-related ul{margin:0 0 0.6rem !important;padding-left:1.2rem;}
+.post-related li{margin-bottom:0.35rem;}
+.post-related a{color:#0E7C74;font-weight:700;}
+.post-related-all{margin:0 !important;font-size:14px;}
 .post-farm{background:#0E7C74;color:white;border-radius:16px;padding:1.8rem 2rem;margin-top:3rem;}
 .post-farm p{color:rgba(255,255,255,0.9);}
 .post-farm-title{font-family:'Playfair Display',serif;font-size:24px;color:white !important;}
@@ -303,7 +312,7 @@ a.blog-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.
     <nav class="post-crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="blog.html">Blog</a> › <span>Comment est produite notre spiruline</span></nav>
     <span class="blog-card-cat">À la ferme</span>
     <h1>Comment est produite notre spiruline&nbsp;? Une journée de récolte à la ferme</h1>
-    <p class="post-meta">Par Maxime, producteur de spiruline au Touvet · Publié le 10 décembre 2026 · 6 min de lecture</p>
+    <p class="post-meta">Par Renaud et Maxime, producteurs de spiruline au Touvet · Publié le 10 décembre 2026 · 6 min de lecture</p>
   </header>
 
   <figure class="post-hero">
@@ -347,6 +356,7 @@ a.blog-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.
 
     <h3>L'après-midi&nbsp;: le séchage, et on nourrit la spiruline</h3>
     <p>Les spaghettis sèchent environ 8 heures, à 40&nbsp;°C maximum. L'air est d'abord préchauffé par un chauffage solaire installé sur le toit, puis envoyé dans notre déshydrateur, au laboratoire. Sécher à basse température permet de préserver au mieux les nutriments de la spiruline, notamment les vitamines sensibles à la chaleur.</p>
+    <p>La basse température protège aussi la phycocyanine, le pigment bleu qui donne à la spiruline sa couleur bleu-vert. Ce pigment reste stable jusqu'à environ 45&nbsp;°C, puis se dégrade de plus en plus vite quand la température monte <a href="#ref1">[1]</a>. Les études qui comparent les méthodes de séchage vont dans le même sens&nbsp;: plus le séchage est chaud, moins la spiruline garde de phycocyanine <a href="#ref2">[2]</a>. C'est pour cela que nous ne dépassons jamais 40&nbsp;°C, quitte à sécher plus longtemps.</p>
     <p>Pendant ce temps, on retourne aux bassins pour nourrir la spiruline, avec uniquement des intrants autorisés en agriculture biologique. Elle reçoit aussi le CO₂ issu de la fermentation de la bière de notre voisine, la <a href="visites.html#partenariat">Brasserie du Habert</a>, plutôt que de le laisser partir dans l'air.</p>
     <p>C'est aussi le moment des contrôles. On observe la spiruline au microscope, et on mesure les minéraux du milieu de culture pour garder une qualité optimale.</p>
 
@@ -369,7 +379,22 @@ a.blog-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.
     <p>Les matins de récolte, il y a un moment qui ne lasse jamais&nbsp;: le lever du soleil sur les massifs de la Chartreuse et de Belledonne, et leur reflet dans les bassins. Après toutes ces saisons, c'est toujours une joie.</p>
     <p>Si vous voulez le voir de vos propres yeux, la ferme est ouverte aux <a href="visites.html">visites</a>.</p>
 
-    <aside class="post-farm">
+    <h2 id="references">Les sources citées</h2>
+    <ol class="post-refs">
+      <li id="ref1">Chaiklahan R., Chirasuwan N., Bunnag B. <em>Stability of phycocyanin extracted from Spirulina sp.: influence of temperature, pH and preservatives.</em> Process Biochemistry, 2012;47(4):659-664. <a href="https://doi.org/10.1016/j.procbio.2012.01.010" rel="noopener">doi:10.1016/j.procbio.2012.01.010</a>. Voir aussi Adjali A. et al. <em>Physicochemical degradation of phycocyanin and means to improve its stability: A short review.</em> Journal of Pharmaceutical Analysis, 2022;12(3):406-414. <a href="https://doi.org/10.1016/j.jpha.2021.12.005" rel="noopener">doi:10.1016/j.jpha.2021.12.005</a></li>
+      <li id="ref2">Mróz M., Parchem K., Jóźwik J., Domingues M.R., Kusznierewicz B. <em>The Impact of Different Drying Methods on the Metabolomic and Lipidomic Profiles of Arthrospira platensis.</em> Molecules, 2024;29(8):1747. <a href="https://doi.org/10.3390/molecules29081747" rel="noopener">doi:10.3390/molecules29081747</a></li>
+    </ol>
+
+    <aside class="post-related">
+  <p class="post-related-title"><span aria-hidden="true">🏡</span> Dans le m&ecirc;me th&egrave;me&nbsp;: &Agrave; la ferme</p>
+  <ul>
+    <li><a href="histoire-10-ans-spiruline-de-chartreuse.html">10 ans de spiruline au Touvet&nbsp;: notre histoire</a></li>
+    <li><a href="saison-spiruline.html">Une saison de spiruline&nbsp;: une ann&eacute;e &agrave; la ferme</a></li>
+    <li><a href="visiter-ferme-spiruline-isere.html">Visiter une ferme de spiruline en Is&egrave;re</a></li>
+  </ul>
+  <p class="post-related-all"><a href="blog.html#a-la-ferme">Tous les articles du th&egrave;me &rarr;</a></p>
+</aside>
+<aside class="post-farm">
       <p class="post-farm-title">Goûtez le résultat</p>
       <p>Paillettes, poudre ou comprimés&nbsp;: c'est la même spiruline, récoltée et séchée à la main sur notre ferme.</p>
       <p class="post-farm-links"><a href="spiruline-paillettes.html">Nos paillettes →</a> <a href="spiruline-poudre.html">Notre poudre →</a> <a href="spiruline-comprimes.html">Nos comprimés →</a> <a href="spiruline-paillettes-poudre-comprimes.html">Laquelle choisir&nbsp;? →</a></p>

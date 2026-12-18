@@ -193,6 +193,15 @@ a{text-decoration:none;}
 .analyse-unit{font-size:11px;color:#999;margin-top:0.5rem;}
 .analyse .doc-links{margin-top:1.2rem;justify-content:center;}
 .analyse table{text-align:left;}
+.analyses-guide{max-width:1150px;margin:2.5rem auto 0;background:#f7f4ec;border-radius:16px;padding:1.8rem 1.8rem 1rem;}
+.analyses-guide h3{font-family:'Playfair Display',serif;font-size:24px;color:#1a1a1a;text-align:center;margin-bottom:1.2rem;}
+.analyses-guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;}
+.analyses-guide h4{font-family:'Lato',sans-serif;font-size:15px;font-weight:700;color:#0E7C74;margin-bottom:0.5rem;}
+.analyses-guide p,.analyses-guide li{font-family:'Merriweather',serif;font-size:13px;color:#555;line-height:1.75;}
+.analyses-guide p{margin-bottom:0.8rem;}
+.analyses-guide ul{padding-left:1.1rem;margin-bottom:0.8rem;}
+.analyses-guide li{margin-bottom:0.4rem;}
+@media(max-width:900px){.analyses-guide-grid{grid-template-columns:1fr;}.analyses-guide{padding:1.4rem 1.2rem 0.6rem;}}
 .analyses-note{max-width:820px;margin:2rem auto 0;text-align:center;font-family:'Merriweather',serif;font-size:13px;color:#777;line-height:1.8;}
 @media (max-width:1000px){
   .analyses{grid-template-columns:1fr;max-width:560px;}
@@ -419,6 +428,30 @@ a{text-decoration:none;}
       <div class="doc-links"><a class="doc-btn" href="documents/analyse-microcystines-2026.pdf" target="_blank" rel="noopener">Rapport complet (PDF) &darr;</a></div>
     </article>
 
+  </div>
+  <div class="analyses-guide">
+    <h3>Comment lire nos analyses&nbsp;?</h3>
+    <div class="analyses-guide-grid">
+      <div>
+        <h4>La microbiologie</h4>
+        <p>On recherche des bactéries qui ne doivent pas se trouver dans un aliment. Les grilles suivent le cahier des charges de la Fédération des Spiruliniers de France, issu du guide de bonnes pratiques d'hygiène de la spiruline paysanne. Il y a deux familles de critères&nbsp;:</p>
+        <ul>
+          <li><strong>les critères d'hygiène</strong> (germes aérobies, coliformes, anaérobies sulfito-réducteurs, <em>Clostridium</em>, staphylocoques) vérifient la propreté de toute la chaîne, du bassin au sachet&nbsp;;</li>
+          <li><strong>les critères de sécurité</strong> (salmonelles, <em>Listeria</em>) portent sur des bactéries qui ne doivent jamais être présentes.</li>
+        </ul>
+        <p>Un «&nbsp;&lt;&nbsp;10&nbsp;» signifie que le laboratoire n'a rien compté au-dessus de son seuil de détection. Nous la faisons analyser 8 fois par an.</p>
+      </div>
+      <div>
+        <h4>Les métaux lourds</h4>
+        <p>La spiruline pousse dans l'eau et se nourrit de sels minéraux. On vérifie donc qu'elle n'a pas accumulé de plomb, de cadmium, de mercure ou d'arsenic. Le laboratoire les mesure par spectrométrie (ICP-MS), une technique capable de détecter des traces infimes.</p>
+        <p>Les seuils appliqués suivent les avis des autorités sanitaires (ANSES, Conseil supérieur d'hygiène publique) et les recommandations de la Fédération. Pour l'arsenic, le seuil vise l'arsenic inorganique, alors que le laboratoire mesure l'arsenic total&nbsp;: notre résultat est donc encore plus rassurant qu'il n'y paraît. Une analyse par an.</p>
+      </div>
+      <div>
+        <h4>Les microcystines</h4>
+        <p>Ce sont des toxines que certaines autres micro-algues peuvent produire. La spiruline n'en fabrique pas&nbsp;: les rechercher permet de vérifier qu'aucune algue indésirable ne s'est invitée dans nos bassins.</p>
+        <p>Le laboratoire les dose par une méthode immunologique (ELISA). Notre résultat est sous 0,15&nbsp;µg/g, le plus petit taux mesurable, alors que la limite est de 1&nbsp;µg/g. Nous la faisons 2 à 3 fois par an.</p>
+      </div>
+    </div>
   </div>
   <p class="analyses-note">Les r&eacute;sultats portent sur les &eacute;chantillons envoy&eacute;s aux laboratoires. Une question sur nos analyses&nbsp;? <a href="contact.html#nous-contacter" style="color:#0E7C74;font-weight:700;text-decoration:underline;">&Eacute;crivez-nous</a>.</p>
 </section>
