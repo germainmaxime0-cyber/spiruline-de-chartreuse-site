@@ -80,6 +80,9 @@ a{text-decoration:none;}
 :focus-visible{outline:2px solid #0E7C74;outline-offset:2px;}
 .dropdown a{display:block;padding:0.85rem 1.2rem;font-size:13px;font-weight:500;color:#444;border-bottom:1px solid #f5f5f5;transition:background 0.2s;}
 .dropdown a:hover{background:#E3F5F3;color:#0E7C74;}
+.dropdown a.nav-page{border-top:1px solid #e6e6e6;border-bottom:none;color:#0E7C74;font-weight:700;}
+.dropdown a.nav-page::after,.mobile-submenu a.nav-page::after{content:' \2192';}
+.mobile-submenu a.nav-page{color:#0E7C74;font-weight:700;}
 .nav-right{display:flex;align-items:center;flex-shrink:0;}
 .nav-cta{background:#0E7C74;color:white;padding:11px 22px;border-radius:25px;font-size:13px;font-weight:700;transition:background 0.2s;white-space:nowrap;}
 .nav-cta:hover{background:#094A42;}
@@ -257,10 +260,10 @@ a{text-decoration:none;}
       <div class="dropdown"><a href="spiruline.html#histoire">Son histoire</a><a href="spiruline.html#bienfaits">Les bienfaits</a><a href="spiruline.html#composition">Composition</a><a href="spiruline.html#mode-emploi">Mode d'emploi</a></div>
     </li>
     <li><a href="notre-spiruline.html" class="active">Notre&nbsp;spiruline <span class="arr">&#9662;</span></a>
-      <div class="dropdown"><a href="notre-spiruline.html#notre-spiru">Ce qui nous distingue</a><a href="notre-spiruline.html#recolte">La r&eacute;colte</a><a href="notre-spiruline.html#ferme">La ferme</a><a href="producteurs.html">Qui la produit&nbsp;?</a></div>
+      <div class="dropdown"><a href="notre-spiruline.html#notre-spiru">Ce qui nous distingue</a><a href="notre-spiruline.html#recolte">La r&eacute;colte</a><a href="notre-spiruline.html#ferme">La ferme</a><a class="nav-page" href="producteurs.html">Qui la produit&nbsp;?</a></div>
     </li>
     <li><a href="visites.html">Visites <span class="arr">&#9662;</span></a>
-      <div class="dropdown"><a href="visites.html#comment-visiter">Comment visiter</a><a href="visites.html#portes-ouvertes">Portes ouvertes</a><a href="visites.html#partenariat">Partenariat</a><a href="visites.html#presse">M&eacute;dia</a><a href="spiruline-isere-savoie.html">Venir &agrave; la ferme</a></div>
+      <div class="dropdown"><a href="visites.html#comment-visiter">Comment visiter</a><a href="visites.html#portes-ouvertes">Portes ouvertes</a><a href="visites.html#partenariat">Partenariat</a><a href="visites.html#presse">M&eacute;dia</a><a class="nav-page" href="spiruline-isere-savoie.html">Venir &agrave; la ferme</a></div>
     </li>
     <li><a href="contact.html">Contact <span class="arr">&#9662;</span></a>
       <div class="dropdown"><a href="contact.html#points-de-vente">Points de vente</a><a href="contact.html#nous-contacter">Nous contacter</a><a href="contact.html#faq">FAQ</a></div>
@@ -281,10 +284,10 @@ a{text-decoration:none;}
     <div class="mobile-submenu"><a href="spiruline.html#histoire">Son histoire</a><a href="spiruline.html#bienfaits">Les bienfaits</a><a href="spiruline.html#composition">Composition</a><a href="spiruline.html#mode-emploi">Mode d'emploi</a></div>
   </div>
   <div class="mobile-nav-item"><a href="notre-spiruline.html">Notre spiruline</a>
-    <div class="mobile-submenu"><a href="notre-spiruline.html#notre-spiru">Ce qui nous distingue</a><a href="notre-spiruline.html#recolte">La r&eacute;colte</a><a href="notre-spiruline.html#ferme">La ferme</a><a href="producteurs.html">Qui la produit&nbsp;?</a></div>
+    <div class="mobile-submenu"><a href="notre-spiruline.html#notre-spiru">Ce qui nous distingue</a><a href="notre-spiruline.html#recolte">La r&eacute;colte</a><a href="notre-spiruline.html#ferme">La ferme</a><a class="nav-page" href="producteurs.html">Qui la produit&nbsp;?</a></div>
   </div>
   <div class="mobile-nav-item"><a href="visites.html">Visites</a>
-    <div class="mobile-submenu"><a href="visites.html#comment-visiter">Comment visiter</a><a href="visites.html#portes-ouvertes">Portes ouvertes</a><a href="visites.html#partenariat">Partenariat</a><a href="spiruline-isere-savoie.html">Venir &agrave; la ferme</a></div>
+    <div class="mobile-submenu"><a href="visites.html#comment-visiter">Comment visiter</a><a href="visites.html#portes-ouvertes">Portes ouvertes</a><a href="visites.html#partenariat">Partenariat</a><a class="nav-page" href="spiruline-isere-savoie.html">Venir &agrave; la ferme</a></div>
   </div>
   <div class="mobile-nav-item"><a href="contact.html">Contact</a>
     <div class="mobile-submenu"><a href="contact.html#points-de-vente">Points de vente</a><a href="contact.html#nous-contacter">Nous contacter</a><a href="contact.html#faq">FAQ</a></div>
