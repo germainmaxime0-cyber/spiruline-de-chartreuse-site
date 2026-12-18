@@ -8,7 +8,7 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 // ne sont jamais utilisés tels quels, on recalcule toujours à partir de ce catalogue pour éviter
 // qu'un client ne modifie un prix côté front-end.
 // Doit rester synchronisé avec le CATALOG déclaré dans commander.html (mêmes identifiants produit/variante).
-const { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS } = require('./_catalog');
+const { CATALOG, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor } = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer } = require('./_customers');
 const { isFirstOrderEligible } = require('./_first-order');
@@ -113,9 +113,9 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Frais de port : gratuits à partir du seuil (calculé sur le panier avant réduction) ou avec un
-    // code "livraison offerte", sinon tarif selon le mode choisi.
-    const shippingCost = (subtotal >= FREE_SHIPPING_THRESHOLD || codeFreeShipping) ? 0 : SHIPPING_RATES[shippingKey];
+    // Frais de port selon la grille de _catalog.js (calculée sur le panier avant réduction),
+    // ou offerts avec un code "livraison offerte".
+    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal);
 
     if (shippingCost > 0) {
       line_items.push({

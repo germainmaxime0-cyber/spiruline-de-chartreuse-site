@@ -51,8 +51,26 @@ const CATALOG = {
   },
 };
 
-const FREE_SHIPPING_THRESHOLD = 100;
+// Grille de livraison (à l'essai depuis décembre 2026), calculée sur le panier AVANT réduction :
+//   - point relais : 4,60 € sous 60 €, offert dès 60 €
+//   - domicile     : 9,90 € sous 60 €, 4,90 € de 60 à 99,99 €, offert dès 100 €
+//   - retrait à la ferme : toujours gratuit
+// À garder synchronisée avec shippingCostFor() dans commander.html et avec les textes du site
+// (fiches produits, CGV, llms.txt, page « Paillettes, poudre ou comprimés »).
+const SHIPPING_TIERS = {
+  relais:   [{ from: 0, cost: 4.6 }, { from: 60, cost: 0 }],
+  domicile: [{ from: 0, cost: 9.9 }, { from: 60, cost: 4.9 }, { from: 100, cost: 0 }],
+  retrait:  [{ from: 0, cost: 0 }],
+};
+// Tarif plein de chaque mode (sert aussi de liste des modes acceptés).
 const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
 const SHIPPING_LABELS = { relais: 'Point relais', domicile: 'Domicile (Colissimo)', retrait: 'Retrait à la ferme (gratuit)' };
 
-module.exports = { CATALOG, FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, SHIPPING_LABELS };
+function shippingCostFor(shippingKey, subtotal) {
+  const tiers = SHIPPING_TIERS[shippingKey] || SHIPPING_TIERS.relais;
+  let cost = tiers[0].cost;
+  for (const t of tiers) if (subtotal >= t.from) cost = t.cost;
+  return cost;
+}
+
+module.exports = { CATALOG, SHIPPING_TIERS, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor };
