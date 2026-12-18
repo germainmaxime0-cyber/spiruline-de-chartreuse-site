@@ -179,9 +179,11 @@ html{scroll-behavior:smooth;}
   .footer{grid-template-columns:1fr;gap:0.8rem;padding:1rem 1.2rem;}
 }
 .ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.17em;margin-right:0.3em;object-fit:contain;}
-.theme-btn .ico{width:24px;height:24px;vertical-align:-7px;margin-right:6px;}
+.theme-btn{display:inline-flex;align-items:center;flex-shrink:0;padding-left:8px;}
+.theme-btn .ico{width:34px;height:34px;margin:-6px 8px -6px 0;}
 .theme-btn:hover .ico,.theme-btn:focus .ico{filter:brightness(0) invert(1);}
-.theme-title .ico,.post-related-title .ico{width:1.3em;height:1.3em;vertical-align:-0.25em;}
+.theme-title .ico{width:52px;height:52px;vertical-align:-12px;margin-right:12px;}
+.post-related-title .ico{width:42px;height:42px;vertical-align:-11px;margin-right:10px;}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -246,10 +248,10 @@ html{scroll-behavior:smooth;}
 
 <nav class="theme-bar" aria-label="Th&egrave;mes du blog">
   <div class="theme-list">
-    <a class="theme-btn" href="#bien-demarrer"><img class="ico" src="images/icones/icone-cuillere-doseuse.png" alt="" width="128" height="128" loading="lazy">Bien d&eacute;marrer</a>
-    <a class="theme-btn" href="#sante"><img class="ico" src="images/icones/icone-feuilles.png" alt="" width="128" height="128" loading="lazy">Spiruline et sant&eacute;</a>
-    <a class="theme-btn" href="#bien-choisir"><img class="ico" src="images/icones/icone-badge-valide.png" alt="" width="128" height="128" loading="lazy">Bien choisir sa spiruline</a>
-    <a class="theme-btn" href="#a-la-ferme"><img class="ico" src="images/icones/icone-soleil-montagne.png" alt="" width="128" height="128" loading="lazy">&Agrave; la ferme</a>
+    <a class="theme-btn" href="#bien-demarrer"><img class="ico" src="images/icones/icone-theme-bien-demarrer.png" alt="" width="128" height="128" loading="lazy">Bien d&eacute;marrer</a>
+    <a class="theme-btn" href="#sante"><img class="ico" src="images/icones/icone-theme-sante.png" alt="" width="128" height="128" loading="lazy">Spiruline et sant&eacute;</a>
+    <a class="theme-btn" href="#bien-choisir"><img class="ico" src="images/icones/icone-theme-bien-choisir.png" alt="" width="128" height="128" loading="lazy">Bien choisir sa spiruline</a>
+    <a class="theme-btn" href="#a-la-ferme"><img class="ico" src="images/icones/icone-theme-ferme.png" alt="" width="128" height="128" loading="lazy">&Agrave; la ferme</a>
   </div>
 </nav>
 
@@ -267,7 +269,7 @@ html{scroll-behavior:smooth;}
 
 <section class="blog-section" id="bien-demarrer">
   <div class="theme-head">
-    <h2 class="theme-title"><img class="ico" src="images/icones/icone-cuillere-doseuse.png" alt="" width="128" height="128" loading="lazy">Bien d&eacute;marrer</h2>
+    <h2 class="theme-title"><img class="ico" src="images/icones/icone-theme-bien-demarrer.png" alt="" width="128" height="128" loading="lazy">Bien d&eacute;marrer</h2>
     <p class="theme-intro">Vous d&eacute;couvrez la spiruline&nbsp;? Tout ce qu'il faut savoir pour bien commencer&nbsp;: la prendre, la choisir sous la bonne forme et la cuisiner.</p>
   </div>
   <div class="blog-grid">
@@ -292,7 +294,7 @@ html{scroll-behavior:smooth;}
 
 <section class="blog-section blog-section-alt" id="sante">
   <div class="theme-head">
-    <h2 class="theme-title"><img class="ico" src="images/icones/icone-feuilles.png" alt="" width="128" height="128" loading="lazy">Spiruline et sant&eacute;</h2>
+    <h2 class="theme-title"><img class="ico" src="images/icones/icone-theme-sante.png" alt="" width="128" height="128" loading="lazy">Spiruline et sant&eacute;</h2>
     <p class="theme-intro">Ce qu'on sait vraiment, ce qui reste &agrave; confirmer, et les pr&eacute;cautions &agrave; conna&icirc;tre. Expliqu&eacute; simplement, sources &agrave; l'appui.</p>
   </div>
   <div class="blog-grid">
@@ -326,7 +328,7 @@ html{scroll-behavior:smooth;}
 
 <section class="blog-section" id="bien-choisir">
   <div class="theme-head">
-    <h2 class="theme-title"><img class="ico" src="images/icones/icone-badge-valide.png" alt="" width="128" height="128" loading="lazy">Bien choisir sa spiruline</h2>
+    <h2 class="theme-title"><img class="ico" src="images/icones/icone-theme-bien-choisir.png" alt="" width="128" height="128" loading="lazy">Bien choisir sa spiruline</h2>
     <p class="theme-intro">Origine, qualit&eacute;, label bio&nbsp;: nos rep&egrave;res de producteurs pour s'y retrouver.</p>
   </div>
   <div class="blog-grid">
@@ -351,7 +353,7 @@ html{scroll-behavior:smooth;}
 
 <section class="blog-section blog-section-alt" id="a-la-ferme">
   <div class="theme-head">
-    <h2 class="theme-title"><img class="ico" src="images/icones/icone-soleil-montagne.png" alt="" width="128" height="128" loading="lazy">&Agrave; la ferme</h2>
+    <h2 class="theme-title"><img class="ico" src="images/icones/icone-theme-ferme.png" alt="" width="128" height="128" loading="lazy">&Agrave; la ferme</h2>
     <p class="theme-intro">Notre histoire, nos saisons, nos r&eacute;coltes&nbsp;: la vie de la ferme au pied de la Chartreuse.</p>
   </div>
   <div class="blog-grid">
