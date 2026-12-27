@@ -70,6 +70,12 @@ function isAbroad(order) {
   return !!(order.adresse && order.adresse.pays && order.adresse.pays !== 'FR');
 }
 
+// Vente hors UE : exonérée de TVA française (article 262 I du CGI), à condition de garder la preuve de sortie.
+function exportVatNoteHtml(order) {
+  if (!isAbroad(order) || !(getCountry(order.adresse.pays) || {}).customs) return '';
+  return '<p>Prix hors taxes : exportation hors de l\'Union europ&eacute;enne, exon&eacute;r&eacute;e de TVA fran&ccedil;aise (article 262 I du CGI).</p>';
+}
+
 function customsNoteHtml(order) {
   if (!isAbroad(order) || !(getCountry(order.adresse.pays) || {}).customs) return '';
   return '<p>Votre colis passe la douane suisse. Des frais de d&eacute;douanement ou de douane peuvent vous &ecirc;tre demand&eacute;s &agrave; la livraison ; ils ne sont pas compris dans le total ci-dessus.</p>';
@@ -100,7 +106,7 @@ function totalHtml(order) {
 // Détail sous-total / réduction / livraison, pour que la réduction 1ère commande (ou un code promo)
 // soit visible noir sur blanc dans l'email, plutôt qu'un simple total qu'il faudrait recalculer à la main.
 function totalsBreakdownHtml(order) {
-  if (order.sousTotalEur == null) return `<p><strong>Total : ${totalHtml(order)}</strong></p>`;
+  if (order.sousTotalEur == null) return `<p><strong>Total : ${totalHtml(order)}</strong></p>${exportVatNoteHtml(order)}`;
   const lines = [`<li>Sous-total produits : ${order.sousTotalEur.toFixed(2)} €</li>`];
   if (order.reductionPourcent) {
     const montantReduction = order.sousTotalEur * order.reductionPourcent / 100;
@@ -108,7 +114,7 @@ function totalsBreakdownHtml(order) {
   }
   const livraisonText = order.fraisLivraisonEur ? `${order.fraisLivraisonEur.toFixed(2)} €` : 'Offerte';
   lines.push(`<li>Livraison : ${livraisonText}</li>`);
-  return `<ul>${lines.join('')}</ul><p><strong>Total : ${totalHtml(order)}</strong></p>`;
+  return `<ul>${lines.join('')}</ul><p><strong>Total : ${totalHtml(order)}</strong></p>${exportVatNoteHtml(order)}`;
 }
 
 function customerRecapHtml(order) {

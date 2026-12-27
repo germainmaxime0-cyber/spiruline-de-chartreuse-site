@@ -357,7 +357,7 @@ function renderOrders(orders) {
         </div>
         ${o.montantTotalEur != null ? `<div class="order-total">Total : ${o.montantTotalEur.toFixed(2)} €${o.sousTotalEur != null ? ` <span style="font-weight:400;font-size:12px;color:#999;">(sous-total ${o.sousTotalEur.toFixed(2)} €)</span>` : ''}</div>` : ''}
         <div class="order-content">${escapeHtml(contenu)}</div>
-        ${canSend && needsCustoms(o) ? `<p class="order-detail"><strong>Envoi avec douane :</strong> créez l'étiquette et la déclaration sur Boxtal (contenu : spiruline alimentaire, origine France, valeur ${o.montantTotalEur != null ? o.montantTotalEur.toFixed(2) + ' €' : 'du total'} port compris), puis saisissez ici le numéro de suivi.</p>` : ''}
+        ${canSend && needsCustoms(o) ? `<p class="order-detail"><strong>Envoi avec douane :</strong> créez l'étiquette et la déclaration sur Boxtal (contenu : spiruline alimentaire, origine France, valeur ${o.montantTotalEur != null ? o.montantTotalEur.toFixed(2) + ' €' : 'du total'} port compris), puis saisissez ici le numéro de suivi.<br><strong>TVA :</strong> facturez hors taxes (exonération, article 262 I du CGI) et gardez la preuve de sortie de l'UE.</p>` : ''}
         ${trackingMsg}
         ${errorMsg}
         ${refundErrorMsg}
