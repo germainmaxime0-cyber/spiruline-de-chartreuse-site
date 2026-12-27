@@ -66,16 +66,33 @@ const SHIPPING_TIERS = {
 const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
 const SHIPPING_LABELS = { relais: 'Point relais', domicile: 'Domicile (Colissimo)', retrait: 'Retrait à la ferme (gratuit)' };
 
-// Pays livrés. À garder synchronisé avec COUNTRIES dans commander.html.
+// Pays de livraison. Seuls ceux marqués open: true acceptent des commandes.
+// Pour ouvrir la Suisse : passer open à true ici ET dans commander.html, puis compléter les CGV et llms.txt
+// (minimum, plafond, frais de douane à la charge du client).
+// À garder synchronisé avec COUNTRIES dans commander.html.
 //   minSubtotal : commande minimum, sur le panier avant réduction.
 //   maxTotal    : plafond produits (après réduction) + port. Pour la Suisse, la TVA à l'importation
 //                 (2,6 % sur l'alimentaire) n'est pas perçue quand elle est inférieure à 5 CHF, soit
 //                 environ 193 CHF port compris. 190 € garde une marge tant que l'euro vaut moins de 1,01 CHF.
 //   payments    : le chèque français n'est pas proposé hors de France.
 const COUNTRIES = {
-  FR: { name: 'France', tiers: SHIPPING_TIERS, postalCode: /^\d{5}$/, payments: ['carte', 'cheque', 'virement'] },
+  FR: { name: 'France', open: true, tiers: SHIPPING_TIERS, postalCode: /^\d{5}$/, payments: ['carte', 'cheque', 'virement'] },
+  BE: {
+    name: 'Belgique',
+    open: true,
+    tiers: {
+      relais:   [{ from: 0, cost: 4.9 }, { from: 60, cost: 0 }],
+      domicile: [{ from: 0, cost: 11.9 }, { from: 100, cost: 6.9 }],
+    },
+    labels: { relais: 'Belgique, en point relais', domicile: 'Belgique, à domicile (Colissimo)' },
+    postalCode: /^\d{4}$/,
+    noFreeShippingCode: true,
+    payments: ['carte', 'virement'],
+  },
   CH: {
     name: 'Suisse',
+    open: false,
+    customs: true, // déclaration de douane : l'envoi se crée à la main sur Boxtal
     tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] },
     labels: { domicile: 'Suisse, à domicile (Colissimo)' },
     postalCode: /^\d{4}$/,
@@ -86,7 +103,7 @@ const COUNTRIES = {
   },
 };
 
-// Pays de l'adresse (France par défaut), ou null si nous n'y livrons pas.
+// Pays de l'adresse (France par défaut), ouvert ou non, ou null s'il est inconnu.
 function getCountry(code) {
   const key = code || 'FR';
   return Object.prototype.hasOwnProperty.call(COUNTRIES, key) ? COUNTRIES[key] : null;
@@ -95,7 +112,7 @@ function getCountry(code) {
 // Message d'erreur si ce pays n'accepte pas ce mode de livraison, ce paiement ou ce code postal, sinon null.
 function deliveryError({ address, shippingKey, paymentMethod }) {
   const country = getCountry(address.pays);
-  if (!country) return 'Nous ne livrons pas encore dans ce pays';
+  if (!country || !country.open) return 'Nous ne livrons pas encore dans ce pays';
   if (!country.tiers[shippingKey]) return `Ce mode de livraison n'est pas disponible pour ce pays (${country.name})`;
   if (!country.payments.includes(paymentMethod)) return `Ce mode de paiement n'est pas disponible pour ce pays (${country.name})`;
   // En France, le contrôle du format reste fait par la page seule, comme avant.

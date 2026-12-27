@@ -30,7 +30,8 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Merci de renseigner toutes vos coordonnées' });
   }
 
-  if (!getCountry(pays)) {
+  const country = getCountry(pays);
+  if (!country || !country.open) {
     return res.status(400).json({ error: 'Nous ne livrons pas encore dans ce pays' });
   }
 

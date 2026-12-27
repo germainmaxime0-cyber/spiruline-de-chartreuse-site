@@ -30,6 +30,8 @@ const { getOrder, updateOrder } = require('./_orders');
 const { boxtalRequest } = require('./_boxtal');
 const { sendEmail } = require('./_mailer');
 const { shipmentSentHtml } = require('./_order-email');
+const { getCountry } = require('./_catalog');
+const { offerCodeFor } = require('./_boxtal-offers');
 
 // Le nom exact du champ contenant le numéro de suivi n'est pas garanti à 100% sans un premier
 // envoi réel pour vérifier la réponse Boxtal : on tente de nombreux emplacements plausibles,
@@ -50,11 +52,6 @@ function extractTrackingNumber(content) {
   );
 }
 
-const DEFAULT_OFFER_CODES = {
-  relais: 'CHRP-Chrono2ShopDirect',
-  domicile: 'POFR-ColissimoAccess',
-};
-
 const SENDER = {
   type: 'BUSINESS',
   contact: {
@@ -73,9 +70,9 @@ const SENDER = {
   },
 };
 
-// Hors de France, l'envoi passe la douane : l'étiquette et la déclaration se créent à la main sur
-// Boxtal, où tous les champs douaniers sont vérifiés. Ici, on enregistre seulement le numéro de
-// suivi obtenu, on passe la commande en « envoyée » et on prévient le client.
+// Hors de France, l'étiquette peut être créée à la main sur Boxtal : c'est obligatoire quand le colis
+// passe la douane (Suisse), et possible en secours ailleurs. Ici, on enregistre seulement le numéro
+// de suivi obtenu, on passe la commande en « envoyée » et on prévient le client.
 async function recordManualShipment(order, trackingNumber, res) {
   const number = String(trackingNumber || '').replace(/\s+/g, '').toUpperCase();
   if (!/^[A-Z0-9]{8,30}$/.test(number)) {
@@ -94,7 +91,9 @@ async function recordManualShipment(order, trackingNumber, res) {
         html: shipmentSentHtml({
           ...updated,
           trackingNumber: number,
-          trackingUrl: `https://www.laposte.fr/outils/suivre-vos-envois?code=${number}`,
+          trackingUrl: order.modeLivraisonCle === 'relais'
+            ? `https://www.chronopost.fr/tracking-no-cms/suivi-page?listeNumeros=${number}`
+            : `https://www.laposte.fr/outils/suivre-vos-envois?code=${number}`,
         }),
       });
       emailSent = true;
@@ -125,15 +124,16 @@ module.exports = async (req, res) => {
     return res.status(404).json({ error: 'Commande introuvable' });
   }
 
-  if (order.modeLivraisonCle !== 'retrait' && order.adresse && order.adresse.pays && order.adresse.pays !== 'FR') {
+  const countryCode = (order.adresse && order.adresse.pays) || 'FR';
+  const abroad = order.modeLivraisonCle !== 'retrait' && countryCode !== 'FR';
+  if (abroad && (manualTrackingNumber || (getCountry(countryCode) || {}).customs)) {
     return recordManualShipment(order, manualTrackingNumber, res);
   }
 
   const isRelais = order.modeLivraisonCle === 'relais';
-  const offerCode = isRelais
-    ? (process.env.BOXTAL_OFFER_CODE_RELAIS || DEFAULT_OFFER_CODES.relais)
-    : (process.env.BOXTAL_OFFER_CODE_DOMICILE || DEFAULT_OFFER_CODES.domicile);
-  const offerId = isRelais ? process.env.BOXTAL_OFFER_ID_RELAIS : process.env.BOXTAL_OFFER_ID_DOMICILE;
+  const offerCode = offerCodeFor(isRelais ? 'relais' : 'domicile', countryCode);
+  // Les identifiants de contrat direct ne concernent que la France.
+  const offerId = countryCode !== 'FR' ? null : isRelais ? process.env.BOXTAL_OFFER_ID_RELAIS : process.env.BOXTAL_OFFER_ID_DOMICILE;
 
   if (!offerCode && !offerId) {
     return res.status(500).json({ error: `Identifiant d'offre Boxtal (code ou id) non configuré pour le mode "${order.modeLivraisonCle}"` });

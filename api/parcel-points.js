@@ -5,12 +5,10 @@
 // ça garantit que les points retournés sont bien compatibles avec l'offre réellement achetée
 // (pas besoin de deviner un nom de réseau transporteur séparément).
 //
-// Variable d'environnement à configurer (même valeur que dans admin-send-to-boxtal.js) :
-//   BOXTAL_OFFER_CODE_RELAIS — défaut "CHRP-Chrono2ShopDirect" (Chronopost, point relais France)
+// Les codes d'offre par pays sont dans _boxtal-offers.js.
 
 const { boxtalRequest } = require('./_boxtal');
-
-const DEFAULT_OFFER_CODE_RELAIS = 'CHRP-Chrono2ShopDirect';
+const { offerCodeFor } = require('./_boxtal-offers');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
@@ -23,12 +21,18 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Code postal et ville requis' });
   }
 
+  const country = String(countryIsoCode || 'FR').toUpperCase();
+  const offerCode = offerCodeFor('relais', country);
+  if (!offerCode) {
+    return res.status(400).json({ error: 'Pas de point relais dans ce pays' });
+  }
+
   const params = new URLSearchParams({
     city,
     postalCode,
-    countryIsoCode: (countryIsoCode || 'FR').toUpperCase(),
+    countryIsoCode: country,
     operationType: 'ARRIVAL',
-    shippingOfferCode: process.env.BOXTAL_OFFER_CODE_RELAIS || DEFAULT_OFFER_CODE_RELAIS,
+    shippingOfferCode: offerCode,
   });
   if (street) params.set('street', street);
 

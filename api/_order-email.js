@@ -71,7 +71,7 @@ function isAbroad(order) {
 }
 
 function customsNoteHtml(order) {
-  if (!isAbroad(order) || order.adresse.pays !== 'CH') return '';
+  if (!isAbroad(order) || !(getCountry(order.adresse.pays) || {}).customs) return '';
   return '<p>Votre colis passe la douane suisse. Des frais de d&eacute;douanement ou de douane peuvent vous &ecirc;tre demand&eacute;s &agrave; la livraison ; ils ne sont pas compris dans le total ci-dessus.</p>';
 }
 
