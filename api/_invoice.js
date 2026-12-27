@@ -15,7 +15,7 @@ const SELLER = {
   name: "GAEC Char'Algue",
   tradeName: 'Spiruline de Chartreuse',
   legalForm: "Groupement Agricole d'Exploitation en Commun (GAEC)",
-  capital: '', // montant du capital social, ex. '10 000 €' : ajouté sur la facture dès qu'il est renseigné
+  capital: '20 000 €',
   street: '458 Rue de la Grande Terre',
   city: '38660 Le Touvet, France',
   siret: '830 441 218 00013',
@@ -122,7 +122,7 @@ async function buildInvoicePdf(order, kind = 'facture') {
   let y = 766;
   for (const line of [
     SELLER.name,
-    SELLER.legalForm + (SELLER.capital ? `, capital social ${SELLER.capital}` : ''),
+    SELLER.legalForm, `Capital social : ${SELLER.capital}`,
     SELLER.street, SELLER.city,
     `SIRET ${SELLER.siret}`, `TVA ${SELLER.vat}`,
     `${SELLER.email}, ${SELLER.phone}`,
