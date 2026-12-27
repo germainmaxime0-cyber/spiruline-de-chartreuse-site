@@ -72,7 +72,7 @@ const SHIPPING_LABELS = { relais: 'Point relais', domicile: 'Domicile (Colissimo
 //   minSubtotal : commande minimum, sur le panier avant réduction.
 //   maxTotal    : plafond produits (après réduction) + port. Pour la Suisse, la TVA à l'importation
 //                 (2,6 % sur l'alimentaire) n'est pas perçue quand elle est inférieure à 5 CHF, soit
-//                 environ 193 CHF port compris. 190 € garde une marge tant que l'euro vaut moins de 1,01 CHF.
+//                 environ 193 CHF port compris. 200 € garde une marge tant que l'euro vaut moins de 0,96 CHF (0,92 en décembre 2026).
 //   payments    : le chèque français n'est pas proposé hors de France.
 const COUNTRIES = {
   FR: { name: 'France', open: true, tiers: SHIPPING_TIERS, postalCode: /^\d{5}$/, payments: ['carte', 'cheque', 'virement'] },
@@ -96,7 +96,7 @@ const COUNTRIES = {
     labels: { domicile: 'Suisse, à domicile (Colissimo)' },
     postalCode: /^\d{4}$/,
     minSubtotal: 60,
-    maxTotal: 190,
+    maxTotal: 200,
     noFreeShippingCode: true,
     payments: ['carte', 'virement'],
   },

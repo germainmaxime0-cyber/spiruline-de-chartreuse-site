@@ -921,7 +921,7 @@ const COUNTRIES = {
     name: 'Belgique', open: true, phone: '+32', noFreeShippingCode: true,
     tiers: { relais: [{ from: 0, cost: 4.9 }, { from: 60, cost: 0 }], domicile: [{ from: 0, cost: 11.9 }, { from: 100, cost: 6.9 }] },
   },
-  CH: { name: 'Suisse', open: true, phone: '+41', customs: true, tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] }, minSubtotal: 60, maxTotal: 190, noFreeShippingCode: true },
+  CH: { name: 'Suisse', open: true, phone: '+41', customs: true, tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] }, minSubtotal: 60, maxTotal: 200, noFreeShippingCode: true },
 };
 function openCountryOptions() {
   return Object.keys(COUNTRIES).filter(k => COUNTRIES[k].open).map(k => `<option value="${k}">${COUNTRIES[k].name}</option>`).join('');
