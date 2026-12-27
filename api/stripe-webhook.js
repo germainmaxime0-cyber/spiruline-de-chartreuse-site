@@ -17,6 +17,7 @@ const { markCustomerOrdered } = require('./_customers');
 const { recordOrderFingerprints } = require('./_first-order');
 const { sendEmail, businessEmail } = require('./_mailer');
 const { customerRecapHtml, businessRecapHtml } = require('./_order-email');
+const { issueInvoice, invoiceAttachments } = require('./_invoice');
 
 // Vercel doit nous donner le corps brut (non parsé) pour que la vérification de signature Stripe fonctionne.
 module.exports.config = { api: { bodyParser: false } };
@@ -49,7 +50,7 @@ module.exports = async (req, res) => {
     const session = event.data.object;
     try {
       const fullSession = await stripe.checkout.sessions.retrieve(session.id);
-      const order = await buildOrder(fullSession);
+      let order = await buildOrder(fullSession);
       await saveOrder(order);
       try {
         await recordOrderFingerprints(order);
@@ -60,12 +61,19 @@ module.exports = async (req, res) => {
       if (customerEmail) {
         await markCustomerOrdered(customerEmail);
       }
+      // Facture des commandes suisses. En cas d'échec, elle reste à créer depuis /admin.html.
+      try {
+        order = await issueInvoice(order);
+      } catch (invoiceErr) {
+        console.error('Facture non émise pour', session.id, invoiceErr);
+      }
+      const attachments = await invoiceAttachments(order);
       // L'envoi des emails ne doit jamais faire échouer le webhook : la commande est déjà enregistrée.
       try {
         if (order.email) {
-          await sendEmail({ to: order.email, subject: `Confirmation de votre commande n°${order.numeroCommande}`, html: customerRecapHtml(order) });
+          await sendEmail({ to: order.email, subject: `Confirmation de votre commande n°${order.numeroCommande}`, html: customerRecapHtml(order), attachments });
         }
-        await sendEmail({ to: businessEmail(), subject: `Nouvelle commande n°${order.numeroCommande}`, html: businessRecapHtml(order) });
+        await sendEmail({ to: businessEmail(), subject: `Nouvelle commande n°${order.numeroCommande}`, html: businessRecapHtml(order), attachments });
       } catch (emailErr) {
         console.error('Échec de l\'envoi des emails de récapitulatif de commande', session.id, emailErr);
       }
@@ -111,7 +119,7 @@ async function buildOrder(session) {
     contenu: cart.map((item) => {
       const product = CATALOG[item.p];
       const variant = product && product.variants[item.v];
-      return { description: product ? `${product.name} — ${variant.weight}` : item.p, quantite: item.q };
+      return { description: product ? `${product.name} — ${variant.weight}` : item.p, quantite: item.q, prixUnitaireEur: variant ? variant.price : null };
     }),
     boxtal: null,
   };

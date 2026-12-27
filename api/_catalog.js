@@ -66,11 +66,85 @@ const SHIPPING_TIERS = {
 const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
 const SHIPPING_LABELS = { relais: 'Point relais', domicile: 'Domicile (Colissimo)', retrait: 'Retrait à la ferme (gratuit)' };
 
-function shippingCostFor(shippingKey, subtotal) {
-  const tiers = SHIPPING_TIERS[shippingKey] || SHIPPING_TIERS.relais;
+// Pays de livraison. Seuls ceux marqués open: true acceptent des commandes.
+// Pour fermer un pays : passer open à false ici ET dans commander.html, puis adapter les CGV et llms.txt.
+// À garder synchronisé avec COUNTRIES dans commander.html.
+//   minSubtotal : commande minimum, sur le panier avant réduction.
+//   maxTotal    : plafond produits (après réduction) + port. Pour la Suisse, la TVA à l'importation
+//                 (2,6 % sur l'alimentaire) n'est pas perçue quand elle est inférieure à 5 CHF, soit
+//                 environ 193 CHF port compris. 200 € garde une marge tant que l'euro vaut moins de 0,96 CHF (0,92 en décembre 2026).
+//   payments    : le chèque français n'est pas proposé hors de France.
+const COUNTRIES = {
+  FR: { name: 'France', open: true, tiers: SHIPPING_TIERS, postalCode: /^\d{5}$/, payments: ['carte', 'cheque', 'virement'] },
+  BE: {
+    name: 'Belgique',
+    open: true,
+    tiers: {
+      relais:   [{ from: 0, cost: 4.9 }, { from: 60, cost: 0 }],
+      domicile: [{ from: 0, cost: 11.9 }, { from: 100, cost: 6.9 }],
+    },
+    labels: { relais: 'Belgique, en point relais', domicile: 'Belgique, à domicile (Colissimo)' },
+    postalCode: /^\d{4}$/,
+    noFreeShippingCode: true,
+    payments: ['carte', 'virement'],
+  },
+  CH: {
+    name: 'Suisse',
+    open: true,
+    customs: true, // déclaration de douane : l'envoi se crée à la main sur Boxtal
+    tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] },
+    labels: { domicile: 'Suisse, à domicile (Colissimo)' },
+    postalCode: /^\d{4}$/,
+    minSubtotal: 60,
+    maxTotal: 200,
+    noFreeShippingCode: true,
+    payments: ['carte', 'virement'],
+  },
+};
+
+// Pays de l'adresse (France par défaut), ouvert ou non, ou null s'il est inconnu.
+function getCountry(code) {
+  const key = code || 'FR';
+  return Object.prototype.hasOwnProperty.call(COUNTRIES, key) ? COUNTRIES[key] : null;
+}
+
+// Message d'erreur si ce pays n'accepte pas ce mode de livraison, ce paiement ou ce code postal, sinon null.
+function deliveryError({ address, shippingKey, paymentMethod }) {
+  const country = getCountry(address.pays);
+  if (!country || !country.open) return 'Nous ne livrons pas encore dans ce pays';
+  if (!country.tiers[shippingKey]) return `Ce mode de livraison n'est pas disponible pour ce pays (${country.name})`;
+  if (!country.payments.includes(paymentMethod)) return `Ce mode de paiement n'est pas disponible pour ce pays (${country.name})`;
+  // En France, le contrôle du format reste fait par la page seule, comme avant.
+  if (country !== COUNTRIES.FR && !country.postalCode.test(String(address.codePostal).trim())) return 'Code postal invalide';
+  return null;
+}
+
+// Message d'erreur si le montant sort des limites du pays, sinon null.
+function amountError({ address, subtotal, total }) {
+  const country = getCountry(address.pays);
+  if (country.minSubtotal && subtotal < country.minSubtotal) {
+    return `Commande minimum de ${country.minSubtotal} € pour ce pays (${country.name})`;
+  }
+  if (country.maxTotal && total > country.maxTotal) {
+    return `Commande limitée à ${country.maxTotal} €, livraison comprise, pour ce pays (${country.name})`;
+  }
+  return null;
+}
+
+function shippingLabelFor(shippingKey, countryCode) {
+  const country = getCountry(countryCode);
+  return (country && country.labels && country.labels[shippingKey]) || SHIPPING_LABELS[shippingKey];
+}
+
+function shippingCostFor(shippingKey, subtotal, countryCode) {
+  const grid = (getCountry(countryCode) || COUNTRIES.FR).tiers;
+  const tiers = grid[shippingKey] || SHIPPING_TIERS.relais;
   let cost = tiers[0].cost;
   for (const t of tiers) if (subtotal >= t.from) cost = t.cost;
   return cost;
 }
 
-module.exports = { CATALOG, SHIPPING_TIERS, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor };
+module.exports = {
+  CATALOG, SHIPPING_TIERS, SHIPPING_RATES, SHIPPING_LABELS, COUNTRIES,
+  shippingCostFor, shippingLabelFor, getCountry, deliveryError, amountError,
+};

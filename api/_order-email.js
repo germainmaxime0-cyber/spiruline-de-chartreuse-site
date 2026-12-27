@@ -1,6 +1,8 @@
 // Contenu des emails récapitulatifs de commande (client + entreprise), partagé entre le paiement
 // par carte (stripe-webhook.js) et les paiements manuels (create-manual-order.js).
 
+const { getCountry } = require('./_catalog');
+
 const SITE_URL = process.env.SITE_URL || 'https://www.spirulinedechartreuse.com';
 const LOGO_URL = `${SITE_URL}/images/logo.png`;
 const BRAND_COLOR = '#0E7C74';
@@ -64,6 +66,21 @@ function deliveryBoxHtml(innerHtml) {
   return `<div style="background:${BRAND_TINT};border-left:3px solid ${BRAND_COLOR};border-radius:0 8px 8px 0;padding:12px 14px;margin:0 0 14px;">${innerHtml}</div>`;
 }
 
+function isAbroad(order) {
+  return !!(order.adresse && order.adresse.pays && order.adresse.pays !== 'FR');
+}
+
+// Vente hors UE : exonérée de TVA française (article 262 I du CGI), à condition de garder la preuve de sortie.
+function exportVatNoteHtml(order) {
+  if (!isAbroad(order) || !(getCountry(order.adresse.pays) || {}).customs) return '';
+  return '<p>Prix hors taxes : exportation hors de l\'Union europ&eacute;enne, exon&eacute;r&eacute;e de TVA fran&ccedil;aise (article 262 I du CGI).</p>';
+}
+
+function customsNoteHtml(order) {
+  if (!isAbroad(order) || !(getCountry(order.adresse.pays) || {}).customs) return '';
+  return '<p>Votre colis passe la douane suisse. Des frais de d&eacute;douanement ou de douane peuvent vous &ecirc;tre demand&eacute;s &agrave; la livraison ; ils ne sont pas compris dans le total ci-dessus.</p>';
+}
+
 function deliveryHtml(order) {
   if (order.modeLivraisonCle === 'retrait') {
     return deliveryBoxHtml(`<p style="margin:0 0 4px;font-weight:bold;">Retrait sur place (gratuit)</p><p style="margin:0;">${PICKUP_HOURS_TEXT}</p>`);
@@ -71,7 +88,8 @@ function deliveryHtml(order) {
   const pointRelais = order.pointRelaisNom
     ? ` — point relais : ${order.pointRelaisNom}`
     : (order.pointRelaisCode ? ` (point relais ${order.pointRelaisCode})` : '');
-  const adresse = order.adresse ? `${order.adresse.rue}, ${order.adresse.codePostal} ${order.adresse.ville}` : '';
+  const abroad = isAbroad(order) ? `, ${(getCountry(order.adresse.pays) || { name: order.adresse.pays }).name}` : '';
+  const adresse = order.adresse ? `${order.adresse.rue}, ${order.adresse.codePostal} ${order.adresse.ville}${abroad}` : '';
   return deliveryBoxHtml(`<p style="margin:0 0 4px;font-weight:bold;">${order.modeLivraison || ''}${pointRelais}</p><p style="margin:0;">${adresse}</p>`);
 }
 
@@ -88,7 +106,7 @@ function totalHtml(order) {
 // Détail sous-total / réduction / livraison, pour que la réduction 1ère commande (ou un code promo)
 // soit visible noir sur blanc dans l'email, plutôt qu'un simple total qu'il faudrait recalculer à la main.
 function totalsBreakdownHtml(order) {
-  if (order.sousTotalEur == null) return `<p><strong>Total : ${totalHtml(order)}</strong></p>`;
+  if (order.sousTotalEur == null) return `<p><strong>Total : ${totalHtml(order)}</strong></p>${exportVatNoteHtml(order)}`;
   const lines = [`<li>Sous-total produits : ${order.sousTotalEur.toFixed(2)} €</li>`];
   if (order.reductionPourcent) {
     const montantReduction = order.sousTotalEur * order.reductionPourcent / 100;
@@ -96,7 +114,7 @@ function totalsBreakdownHtml(order) {
   }
   const livraisonText = order.fraisLivraisonEur ? `${order.fraisLivraisonEur.toFixed(2)} €` : 'Offerte';
   lines.push(`<li>Livraison : ${livraisonText}</li>`);
-  return `<ul>${lines.join('')}</ul><p><strong>Total : ${totalHtml(order)}</strong></p>`;
+  return `<ul>${lines.join('')}</ul><p><strong>Total : ${totalHtml(order)}</strong></p>${exportVatNoteHtml(order)}`;
 }
 
 function customerRecapHtml(order) {
@@ -106,8 +124,18 @@ function customerRecapHtml(order) {
     <ul>${orderItemsHtml(order)}</ul>
     ${totalsBreakdownHtml(order)}
     ${deliveryHtml(order)}
+    ${customsNoteHtml(order)}
+    ${order.facture ? '<p>Votre facture est jointe &agrave; cet email.</p>' : ''}
     ${paymentInstructionsHtml(order)}
     <p>À bientôt,<br>L'équipe Spiruline de Chartreuse</p>
+  `);
+}
+
+function invoiceHtml(order) {
+  return wrapEmailHtml(`
+    <p>Bonjour ${order.prenom || ''},</p>
+    <p>Nous avons bien re&ccedil;u votre r&egrave;glement pour la commande <strong style="color:${BRAND_COLOR};">n&deg;${order.numeroCommande}</strong>. Votre facture est jointe &agrave; cet email.</p>
+    <p>&Agrave; bient&ocirc;t,<br>L'&eacute;quipe Spiruline de Chartreuse</p>
   `);
 }
 
@@ -132,6 +160,7 @@ function cancellationHtml(order) {
     <p>Bonjour ${order.prenom || ''},</p>
     <p>Votre commande <strong style="color:${BRAND_COLOR};">n&deg;${order.numeroCommande}</strong> a &eacute;t&eacute; annul&eacute;e.</p>
     <p>${refundText}</p>
+    ${order.avoir ? '<p>Votre avoir est joint &agrave; cet email.</p>' : ''}
     <p>Pour toute question, n'h&eacute;sitez pas &agrave; nous contacter.</p>
     <p>L'&eacute;quipe Spiruline de Chartreuse</p>
   `);
@@ -162,4 +191,4 @@ function shipmentSentHtml(order) {
   `);
 }
 
-module.exports = { customerRecapHtml, businessRecapHtml, cancellationHtml, shipmentSentHtml };
+module.exports = { invoiceHtml, customerRecapHtml, businessRecapHtml, cancellationHtml, shipmentSentHtml };
