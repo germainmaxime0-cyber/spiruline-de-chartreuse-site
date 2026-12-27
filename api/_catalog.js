@@ -67,8 +67,7 @@ const SHIPPING_RATES = { relais: 4.6, domicile: 9.9, retrait: 0 };
 const SHIPPING_LABELS = { relais: 'Point relais', domicile: 'Domicile (Colissimo)', retrait: 'Retrait à la ferme (gratuit)' };
 
 // Pays de livraison. Seuls ceux marqués open: true acceptent des commandes.
-// Pour ouvrir la Suisse : passer open à true ici ET dans commander.html, puis compléter les CGV et llms.txt
-// (minimum, plafond, frais de douane à la charge du client).
+// Pour fermer un pays : passer open à false ici ET dans commander.html, puis adapter les CGV et llms.txt.
 // À garder synchronisé avec COUNTRIES dans commander.html.
 //   minSubtotal : commande minimum, sur le panier avant réduction.
 //   maxTotal    : plafond produits (après réduction) + port. Pour la Suisse, la TVA à l'importation
@@ -91,7 +90,7 @@ const COUNTRIES = {
   },
   CH: {
     name: 'Suisse',
-    open: false,
+    open: true,
     customs: true, // déclaration de douane : l'envoi se crée à la main sur Boxtal
     tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] },
     labels: { domicile: 'Suisse, à domicile (Colissimo)' },
