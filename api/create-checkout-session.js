@@ -8,7 +8,9 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 // ne sont jamais utilisés tels quels, on recalcule toujours à partir de ce catalogue pour éviter
 // qu'un client ne modifie un prix côté front-end.
 // Doit rester synchronisé avec le CATALOG déclaré dans commander.html (mêmes identifiants produit/variante).
-const { CATALOG, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor } = require('./_catalog');
+const {
+  CATALOG, SHIPPING_RATES, shippingCostFor, shippingLabelFor, getCountry, deliveryError, amountError,
+} = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer } = require('./_customers');
 const { isFirstOrderEligible } = require('./_first-order');
@@ -71,6 +73,12 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Coordonnées de livraison incomplètes' });
     }
 
+    const countryError = deliveryError({ address, shippingKey, paymentMethod: 'carte' });
+    if (countryError) {
+      return res.status(400).json({ error: countryError });
+    }
+    if (getCountry(address.pays).noFreeShippingCode) codeFreeShipping = false;
+
     if (shippingKey === 'relais' && !pickupPointCode) {
       return res.status(400).json({ error: 'Point relais manquant' });
     }
@@ -115,13 +123,18 @@ module.exports = async (req, res) => {
 
     // Frais de port selon la grille de _catalog.js (calculée sur le panier avant réduction),
     // ou offerts avec un code "livraison offerte".
-    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal);
+    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal, address.pays);
+
+    const limitError = amountError({ address, subtotal, total: subtotal * (1 - promoPercentOff / 100) + shippingCost });
+    if (limitError) {
+      return res.status(400).json({ error: limitError });
+    }
 
     if (shippingCost > 0) {
       line_items.push({
         price_data: {
           currency: 'eur',
-          product_data: { name: `Livraison — ${SHIPPING_LABELS[shippingKey]}` },
+          product_data: { name: `Livraison — ${shippingLabelFor(shippingKey, address.pays)}` },
           unit_amount: Math.round(shippingCost * 100),
         },
         quantity: 1,
@@ -148,7 +161,7 @@ module.exports = async (req, res) => {
       metadata: {
         mode_paiement: 'carte',
         mode_livraison_cle: shippingKey,
-        mode_livraison: SHIPPING_LABELS[shippingKey],
+        mode_livraison: shippingLabelFor(shippingKey, address.pays),
         poids_colis: `${(parcelWeightG / 1000).toFixed(2)} kg`,
         poids_spiruline_kg: (netWeightG / 1000).toFixed(3),
         point_relais: pickupPointCode || '',

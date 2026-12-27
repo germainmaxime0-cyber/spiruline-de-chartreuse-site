@@ -1,6 +1,8 @@
 // Contenu des emails récapitulatifs de commande (client + entreprise), partagé entre le paiement
 // par carte (stripe-webhook.js) et les paiements manuels (create-manual-order.js).
 
+const { getCountry } = require('./_catalog');
+
 const SITE_URL = process.env.SITE_URL || 'https://www.spirulinedechartreuse.com';
 const LOGO_URL = `${SITE_URL}/images/logo.png`;
 const BRAND_COLOR = '#0E7C74';
@@ -64,6 +66,15 @@ function deliveryBoxHtml(innerHtml) {
   return `<div style="background:${BRAND_TINT};border-left:3px solid ${BRAND_COLOR};border-radius:0 8px 8px 0;padding:12px 14px;margin:0 0 14px;">${innerHtml}</div>`;
 }
 
+function isAbroad(order) {
+  return !!(order.adresse && order.adresse.pays && order.adresse.pays !== 'FR');
+}
+
+function customsNoteHtml(order) {
+  if (!isAbroad(order) || order.adresse.pays !== 'CH') return '';
+  return '<p>Votre colis passe la douane suisse. Des frais de d&eacute;douanement ou de douane peuvent vous &ecirc;tre demand&eacute;s &agrave; la livraison ; ils ne sont pas compris dans le total ci-dessus.</p>';
+}
+
 function deliveryHtml(order) {
   if (order.modeLivraisonCle === 'retrait') {
     return deliveryBoxHtml(`<p style="margin:0 0 4px;font-weight:bold;">Retrait sur place (gratuit)</p><p style="margin:0;">${PICKUP_HOURS_TEXT}</p>`);
@@ -71,7 +82,8 @@ function deliveryHtml(order) {
   const pointRelais = order.pointRelaisNom
     ? ` — point relais : ${order.pointRelaisNom}`
     : (order.pointRelaisCode ? ` (point relais ${order.pointRelaisCode})` : '');
-  const adresse = order.adresse ? `${order.adresse.rue}, ${order.adresse.codePostal} ${order.adresse.ville}` : '';
+  const abroad = isAbroad(order) ? `, ${(getCountry(order.adresse.pays) || { name: order.adresse.pays }).name}` : '';
+  const adresse = order.adresse ? `${order.adresse.rue}, ${order.adresse.codePostal} ${order.adresse.ville}${abroad}` : '';
   return deliveryBoxHtml(`<p style="margin:0 0 4px;font-weight:bold;">${order.modeLivraison || ''}${pointRelais}</p><p style="margin:0;">${adresse}</p>`);
 }
 
@@ -106,6 +118,7 @@ function customerRecapHtml(order) {
     <ul>${orderItemsHtml(order)}</ul>
     ${totalsBreakdownHtml(order)}
     ${deliveryHtml(order)}
+    ${customsNoteHtml(order)}
     ${paymentInstructionsHtml(order)}
     <p>À bientôt,<br>L'équipe Spiruline de Chartreuse</p>
   `);

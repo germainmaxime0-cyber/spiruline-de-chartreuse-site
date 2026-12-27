@@ -175,6 +175,7 @@ a{text-decoration:none;}
 .account-tab{background:none;border:none;font-size:12px;font-weight:700;color:#999;cursor:pointer;padding:2px 0;border-bottom:2px solid transparent;}
 .account-tab.active{color:#0E7C74;border-bottom-color:#0E7C74;}
 .account-forms input{padding:8px 10px;border-radius:8px;border:1px solid #e0d8cc;font-family:'Lato',sans-serif;font-size:13px;width:100%;}
+.signup-pays{padding:8px;border-radius:8px;border:1px solid #e0d8cc;font-family:'Lato',sans-serif;font-size:12px;color:#2d2d2d;background:white;}
 .account-tel-row{display:flex;gap:0.5rem;}
 .account-tel-row select{flex:0 0 108px;padding:8px 4px;border-radius:8px;border:1px solid #e0d8cc;font-family:'Lato',sans-serif;font-size:12px;color:#2d2d2d;background:white;}
 .account-tel-row input{flex:1;min-width:0;}
@@ -186,6 +187,7 @@ a{text-decoration:none;}
 .account-error{color:#b23b3b;font-size:11px;margin:0;}
 .account-logged{display:flex;justify-content:space-between;align-items:center;}
 .delivery-choice-row{display:flex;align-items:center;gap:0.5rem;margin-top:0.7rem;font-size:12px;}
+.country-row{margin:0 0 0.8rem;}
 .delivery-choice-row select{flex:1;padding:6px 8px;border-radius:8px;border:1px solid #e0d8cc;font-size:12px;font-family:'Lato',sans-serif;}
 .address-form input:read-only,.account-forms input:read-only{background:#F0EBE0;color:#666;}
 .account-logout-btn{background:none;border:none;color:#5FA39C;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;}
@@ -217,6 +219,7 @@ a{text-decoration:none;}
 .free-ship-progress:empty{display:none;}
 .free-ship-progress.done{background:#E3F5F3;color:#0E7C74;font-weight:700;}
 .link-toggle{background:none;border:none;color:#0E7C74;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-family:'Lato',sans-serif;margin:0.2rem 0 0.6rem;}
+.shipping-option[hidden]{display:none!important;}
 .shipping-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;}
 .shipping-option{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 0.9rem;border:1px solid #e0d8cc;border-radius:10px;font-size:13px;cursor:pointer;}
 .shipping-option input{accent-color:#0E7C74;}
@@ -619,12 +622,20 @@ a{text-decoration:none;}
   </div>
   <div class="account-section" id="accountSection" style="background:none;border-bottom:none;padding-top:0;"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;border-top:none;padding-top:0.5rem;">
+    <div class="delivery-choice-row country-row">
+      <label for="deliveryCountry">Pays de livraison</label>
+      <select id="deliveryCountry">
+        <option value="FR" selected>France</option>
+        <option value="CH">Suisse</option>
+      </select>
+    </div>
     <div class="free-ship-progress" id="freeShipProgress2"></div>
     <div class="shipping-options" id="shippingOptions">
       <label class="shipping-option"><input type="radio" name="shipping" value="relais" checked><span>Point relais</span><strong data-ship-price="relais">4,60&nbsp;&euro;</strong></label>
       <label class="shipping-option"><input type="radio" name="shipping" value="domicile"><span>Domicile (Colissimo)</span><strong data-ship-price="domicile">9,90&nbsp;&euro;</strong></label>
       <label class="shipping-option"><input type="radio" name="shipping" value="retrait"><span>Retrait &agrave; la ferme</span><strong>Gratuit</strong></label>
     </div>
+    <p class="pickup-note" id="customsNote" style="display:none;">Le colis passe la douane suisse : des frais de d&eacute;douanement ou de douane peuvent vous &ecirc;tre demand&eacute;s &agrave; la livraison. Ils ne sont pas compris dans le total.</p>
     <p class="pickup-note" id="pickupNote" style="display:none;">Retrait au GAEC Char'Algue, 458 Rue de la Grande Terre, 38660 Le Touvet &mdash; mercredi de 16h &agrave; 18h30 et samedi de 9h30 &agrave; 12h30.</p>
     <div class="address-form" id="addressForm">
       <p class="address-form-title">Vos coordonn&eacute;es</p>
@@ -803,13 +814,19 @@ function needsStreetAddress() {
   const s = document.querySelector('input[name="shipping"]:checked');
   return !s || s.value !== 'retrait';
 }
+// Pays de livraison choisi dans le panier (« FR » ou « CH »).
+function deliveryCountry() { return document.getElementById('deliveryCountry').value; }
+function postalCodeError(value, country) {
+  const digits = (country || deliveryCountry()) === 'CH' ? 4 : 5;
+  return new RegExp('^\\d{' + digits + '}$').test(value) ? null : digits + ' chiffres attendus';
+}
 const LIVE_FIELDS = {
   addrPrenom: { label: 'Prénom', check: v => emptyOr(v, null) },
   addrNom: { label: 'Nom', check: v => emptyOr(v, null) },
   addrEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
   addrTel: { label: 'Téléphone', check: v => emptyOr(v, phoneError('addrTelCountry', v)) },
   addrRue: { label: 'Adresse', check: v => needsStreetAddress() ? emptyOr(v, null) : null },
-  addrCp: { label: 'Code postal', check: v => needsStreetAddress() ? emptyOr(v, /^\d{5}$/.test(v) ? null : '5 chiffres attendus') : null },
+  addrCp: { label: 'Code postal', check: v => needsStreetAddress() ? emptyOr(v, postalCodeError(v)) : null },
   addrVille: { label: 'Ville', check: v => needsStreetAddress() ? emptyOr(v, null) : null },
   loginEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide') },
   forgotEmail: { label: 'Email', check: v => emptyOr(v, EMAIL_RE.test(v) ? null : 'Adresse email invalide') },
@@ -819,7 +836,7 @@ const LIVE_FIELDS = {
   signupNom: { label: 'Nom', check: v => emptyOr(v, null) },
   signupTel: { label: 'Téléphone', check: v => emptyOr(v, phoneError('signupTelCountry', v)) },
   signupRue: { label: 'Adresse', check: v => emptyOr(v, null) },
-  signupCp: { label: 'Code postal', check: v => emptyOr(v, null) },
+  signupCp: { label: 'Code postal', check: v => emptyOr(v, postalCodeError(v, document.getElementById('signupPays').value)) },
   signupVille: { label: 'Ville', check: v => emptyOr(v, null) },
 };
 function liveCheck(el) {
@@ -898,15 +915,21 @@ const SHIPPING_TIERS = {
   domicile: [{ from: 0, cost: 9.9 }, { from: 60, cost: 4.9 }, { from: 100, cost: 0 }],
   retrait:  [{ from: 0, cost: 0 }],
 };
+// Pays livrés : copie de COUNTRIES dans api/_catalog.js, qui fait foi.
+const COUNTRIES = {
+  FR: { tiers: SHIPPING_TIERS },
+  CH: { tiers: { domicile: [{ from: 0, cost: 14.9 }, { from: 100, cost: 9.9 }] }, minSubtotal: 60, maxTotal: 190, noFreeShippingCode: true },
+};
 function shippingCostFor(mode, subtotal) {
-  const tiers = SHIPPING_TIERS[mode] || SHIPPING_TIERS.relais;
+  const grid = COUNTRIES[deliveryCountry()].tiers;
+  const tiers = grid[mode] || SHIPPING_TIERS.relais;
   let cost = tiers[0].cost;
   for (const t of tiers) if (subtotal >= t.from) cost = t.cost;
   return cost;
 }
 // Prochain palier moins cher pour ce mode et ce panier, ou null s'il n'y en a plus.
 function nextShippingTier(mode, subtotal) {
-  return (SHIPPING_TIERS[mode] || []).find(t => t.from > subtotal) || null;
+  return (COUNTRIES[deliveryCountry()].tiers[mode] || []).find(t => t.from > subtotal) || null;
 }
 
 function formatPrice(n) {
@@ -1092,7 +1115,7 @@ function updateTotals() {
   // au moment du paiement (voir create-checkout-session.js / create-manual-order.js).
   const autoPercentOff = (customerState.loggedIn && !customerState.hasOrdered) ? FIRST_ORDER_DISCOUNT_PERCENT : 0;
   const codePercentOff = (appliedPromoEffect && appliedPromoEffect.type === 'percent') ? appliedPromoEffect.percentOff : 0;
-  const codeFreeShipping = !!(appliedPromoEffect && appliedPromoEffect.type === 'freeShipping');
+  const codeFreeShipping = !!(appliedPromoEffect && appliedPromoEffect.type === 'freeShipping') && !COUNTRIES[deliveryCountry()].noFreeShippingCode;
   const percentOff = Math.max(autoPercentOff, codePercentOff);
   const discountAmount = subtotal * percentOff / 100;
 
@@ -1103,7 +1126,7 @@ function updateTotals() {
     el.textContent = c === 0 ? 'Offert' : formatPrice(c);
   });
 
-  renderFreeShippingProgress(subtotal, codeFreeShipping, selectedShipping);
+  renderFreeShippingProgress(subtotal, codeFreeShipping, selectedShipping, subtotal - discountAmount + shippingCost);
   document.getElementById('cartSubtotal').textContent = formatPrice(subtotal);
   document.getElementById('cartStep1Subtotal').textContent = formatPrice(subtotal);
   renderAccountPerk(subtotal);
@@ -1124,11 +1147,21 @@ function updateTotals() {
 // Message « Plus que X € pour … » + barre de progression, affiché à l'étape panier et à l'étape
 // livraison, selon le mode de livraison choisi (point relais par défaut). Calculé sur le panier
 // avant réduction, exactement comme côté serveur.
-function renderFreeShippingProgress(subtotal, codeFreeShipping, mode) {
+// Hors de France : minimum et plafond de commande. Renvoie le message à afficher, ou null si tout va bien.
+function countryLimitMessage(subtotal, total) {
+  const c = COUNTRIES[deliveryCountry()];
+  if (c.minSubtotal && subtotal < c.minSubtotal) return `Commande minimum de ${formatPrice(c.minSubtotal)} pour la Suisse : ajoutez ${formatPrice(c.minSubtotal - subtotal)} au panier.`;
+  if (c.maxTotal && total > c.maxTotal) return `Pour la Suisse, la commande est limitée à ${formatPrice(c.maxTotal)}, livraison comprise. Retirez un article ou contactez-nous.`;
+  return null;
+}
+function renderFreeShippingProgress(subtotal, codeFreeShipping, mode, total) {
   let html = '', done = false;
   const next = nextShippingTier(mode, subtotal);
   const where = mode === 'domicile' ? '&agrave; domicile' : 'en point relais';
-  if (codeFreeShipping) {
+  const limit = countryLimitMessage(subtotal, total);
+  if (limit) {
+    html = escapeHtml(limit);
+  } else if (codeFreeShipping) {
     html = 'Livraison offerte avec votre code'; done = true;
   } else if (mode === 'retrait') {
     html = '';
@@ -1137,6 +1170,8 @@ function renderFreeShippingProgress(subtotal, codeFreeShipping, mode) {
     const goal = next.cost === 0 ? `pour la livraison offerte ${where}` : `pour la livraison ${where} &agrave; ${formatPrice(next.cost)}`;
     html = `Plus que <strong>${formatPrice(next.from - subtotal)}</strong> ${goal}` +
       `<div class="free-ship-bar"><div style="width:${pct}%"></div></div>`;
+  } else if (deliveryCountry() !== 'FR') {
+    html = `Livraison en Suisse &agrave; ${formatPrice(shippingCostFor(mode, subtotal))}`; done = true;
   } else {
     html = `Livraison offerte ${where}`; done = true;
     // Point relais déjà offert : on rappelle discrètement le seuil du domicile.
@@ -1193,6 +1228,47 @@ function updateRelayPickerVisibility() {
   document.getElementById('streetAddressFields').style.display = selectedShipping === 'retrait' ? 'none' : 'block';
   document.getElementById('pickupNote').style.display = selectedShipping === 'retrait' ? 'block' : 'none';
 }
+
+// Adapte les modes de livraison, les paiements et les messages au pays choisi.
+function applyCountry() {
+  const country = deliveryCountry();
+  const abroad = country !== 'FR';
+  document.querySelectorAll('input[name="shipping"]').forEach(r => {
+    const allowed = !!COUNTRIES[country].tiers[r.value];
+    r.closest('.shipping-option').style.display = allowed ? '' : 'none';
+    r.disabled = !allowed;
+  });
+  const current = document.querySelector('input[name="shipping"]:checked');
+  if (!current || current.disabled) {
+    document.querySelector('input[name="shipping"][value="domicile"]').checked = true;
+  }
+  const cheque = document.querySelector('input[name="payment"][value="cheque"]');
+  cheque.disabled = abroad;
+  cheque.closest('.shipping-option').hidden = abroad;
+  if (abroad && cheque.checked) {
+    document.querySelector('input[name="payment"][value="carte"]').checked = true;
+    updatePaymentNotes();
+  }
+  document.getElementById('otherPaymentToggle').textContent = abroad ? 'Payer par virement' : 'Payer par chèque ou virement';
+  document.getElementById('customsNote').style.display = abroad ? 'block' : 'none';
+  if (!document.getElementById('addrTel').value.trim()) {
+    document.getElementById('addrTelCountry').value = abroad ? '+41' : '+33';
+  }
+  clearFieldError(document.getElementById('addrCp'));
+  clearFieldError(document.getElementById('searchRelayBtn'));
+  updateRelayPickerVisibility();
+  refreshEmailRecap();
+  updateTotals();
+}
+document.getElementById('deliveryCountry').addEventListener('change', () => {
+  // Compte connecté : choisir un autre pays que celui du compte, c'est livrer à une autre adresse.
+  const choice = document.getElementById('deliveryChoice');
+  if (choice && choice.value === 'mine' && deliveryCountry() !== (customerState.pays || 'FR')) {
+    choice.value = 'other';
+    applyDeliveryChoice();
+  }
+  applyCountry();
+});
 
 document.querySelectorAll('input[name="shipping"]').forEach(r => r.addEventListener('change', () => {
   updateTotals();
@@ -1447,7 +1523,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     rue: document.getElementById('addrRue').value.trim(),
     codePostal: document.getElementById('addrCp').value.trim(),
     ville: document.getElementById('addrVille').value.trim(),
-    pays: 'FR'
+    pays: deliveryCountry()
   };
 
   const needsStreet = shipping !== 'retrait';
@@ -1458,7 +1534,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     { el: $('addrEmail'), label: 'Email', error: emptyOr(address.email, EMAIL_RE.test(address.email) ? null : 'Adresse email invalide (ex. nom@exemple.fr)') },
     { el: $('addrTel'), label: 'Téléphone', error: emptyOr(telLocal, isPhoneValid(telCountry, telLocal) ? null : (telCountry === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide')) },
     { el: $('addrRue'), label: 'Adresse', error: needsStreet ? emptyOr(address.rue, null) : null },
-    { el: $('addrCp'), label: 'Code postal', error: needsStreet ? emptyOr(address.codePostal, /^\d{5}$/.test(address.codePostal) ? null : '5 chiffres attendus') : null },
+    { el: $('addrCp'), label: 'Code postal', error: needsStreet ? emptyOr(address.codePostal, postalCodeError(address.codePostal)) : null },
     { el: $('addrVille'), label: 'Ville', error: needsStreet ? emptyOr(address.ville, null) : null },
     { el: $('searchRelayBtn'), label: 'Point relais', error: shipping === 'relais' && !selectedRelayPoint ? 'Cherchez puis choisissez un point relais sur la carte' : null },
     { el: $('cgvCheckbox'), label: 'Conditions Générales de Vente', error: $('cgvCheckbox').checked ? null : 'Merci d\'accepter les CGV' },
@@ -1479,6 +1555,18 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     return;
   }
   address.telephone = combinePhone(telCountry, telLocal);
+
+  const cartSubtotalNow = computeSubtotal();
+  const cartPercentOff = Math.max(
+    (customerState.loggedIn && !customerState.hasOrdered) ? FIRST_ORDER_DISCOUNT_PERCENT : 0,
+    (appliedPromoEffect && appliedPromoEffect.type === 'percent') ? appliedPromoEffect.percentOff : 0
+  );
+  const limitMessage = countryLimitMessage(cartSubtotalNow, cartSubtotalNow * (1 - cartPercentOff / 100) + shippingCostFor(shipping, cartSubtotalNow));
+  if (limitMessage) {
+    errorEl.textContent = limitMessage;
+    errorEl.style.display = 'block';
+    return;
+  }
 
   let pickupPointCode = null;
   let pickupPointName = null;
@@ -1667,6 +1755,8 @@ function applyDeliveryChoice() {
     document.getElementById('addrRue').value = customerState.rue || '';
     document.getElementById('addrCp').value = customerState.codePostal || '';
     document.getElementById('addrVille').value = customerState.ville || '';
+    document.getElementById('deliveryCountry').value = COUNTRIES[customerState.pays] ? customerState.pays : 'FR';
+    applyCountry();
   }
   fields.forEach((id) => { document.getElementById(id).readOnly = useMine; });
 
@@ -1758,6 +1848,10 @@ function renderAccountSection() {
           </select>
           <input type="tel" id="signupTel" name="telephone" autocomplete="tel" placeholder="Téléphone">
         </div>
+        <select id="signupPays" class="signup-pays" aria-label="Pays">
+          <option value="FR" selected>France</option>
+          <option value="CH">Suisse</option>
+        </select>
         <input type="text" id="signupRue" name="rue" autocomplete="street-address" placeholder="Adresse (numéro et rue)">
         <input type="text" id="signupCp" name="codePostal" autocomplete="postal-code" placeholder="Code postal">
         <input type="text" id="signupVille" name="ville" autocomplete="address-level2" placeholder="Ville">
@@ -1838,7 +1932,7 @@ function renderAccountSection() {
       { el: document.getElementById('signupNom'), label: 'Nom', error: emptyOr(v('signupNom'), null) },
       { el: document.getElementById('signupTel'), label: 'Téléphone', error: emptyOr(signupTelLocal, isPhoneValid(signupTelCountry, signupTelLocal) ? null : (signupTelCountry === '+33' ? 'Le numéro doit contenir 10 chiffres (ex. 06 12 34 56 78)' : 'Numéro de téléphone invalide')) },
       { el: document.getElementById('signupRue'), label: 'Adresse', error: emptyOr(v('signupRue'), null) },
-      { el: document.getElementById('signupCp'), label: 'Code postal', error: emptyOr(v('signupCp'), null) },
+      { el: document.getElementById('signupCp'), label: 'Code postal', error: emptyOr(v('signupCp'), postalCodeError(v('signupCp'), v('signupPays'))) },
       { el: document.getElementById('signupVille'), label: 'Ville', error: emptyOr(v('signupVille'), null) },
     ]);
     if (badSignup.length) {
@@ -1856,6 +1950,7 @@ function renderAccountSection() {
       rue: document.getElementById('signupRue').value.trim(),
       codePostal: document.getElementById('signupCp').value.trim(),
       ville: document.getElementById('signupVille').value.trim(),
+      pays: document.getElementById('signupPays').value,
     };
     try {
       const res = await fetch('/api/customer-signup', {
@@ -1896,7 +1991,7 @@ document.getElementById('promoApplyBtn').addEventListener('click', async () => {
       appliedPromoCode = code;
       appliedPromoEffect = data;
       msg.textContent = data.type === 'freeShipping'
-        ? 'Code appliqué : livraison offerte !'
+        ? 'Code appliqué : livraison offerte (en France) !'
         : `Code appliqué : -${data.percentOff}% sur le panier.`;
       msg.className = 'promo-message ok';
     }

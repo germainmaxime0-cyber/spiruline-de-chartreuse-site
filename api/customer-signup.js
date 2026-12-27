@@ -4,6 +4,7 @@
 const { createCustomer, toPublicProfile } = require('./_customers');
 const { createSessionToken, SESSION_DURATION_MS } = require('./_customer-auth');
 const { sendEmail } = require('./_mailer');
+const { getCountry } = require('./_catalog');
 
 function welcomeEmailHtml(customer) {
   return `
@@ -21,12 +22,16 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const { email, password, prenom, nom, telephone, rue, codePostal, ville } = req.body || {};
+  const { email, password, prenom, nom, telephone, rue, codePostal, ville, pays } = req.body || {};
   if (!email || !password || password.length < 8) {
     return res.status(400).json({ error: 'Email et mot de passe (8 caractères minimum) requis' });
   }
   if (!prenom || !nom || !telephone || !rue || !codePostal || !ville) {
     return res.status(400).json({ error: 'Merci de renseigner toutes vos coordonnées' });
+  }
+
+  if (!getCountry(pays)) {
+    return res.status(400).json({ error: 'Nous ne livrons pas encore dans ce pays' });
   }
 
   // Format local français (ex. "06 12 34 56 78") : exactement 10 chiffres commençant par 0.
@@ -38,7 +43,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Merci de renseigner un numéro de téléphone valide' });
   }
 
-  const customer = await createCustomer(email, password, { prenom, nom, telephone, rue, codePostal, ville, pays: 'FR' });
+  const customer = await createCustomer(email, password, { prenom, nom, telephone, rue, codePostal, ville, pays: pays || 'FR' });
   if (!customer) {
     return res.status(409).json({ error: 'Un compte existe déjà avec cet email' });
   }

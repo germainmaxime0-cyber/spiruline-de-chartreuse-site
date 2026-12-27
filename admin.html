@@ -323,6 +323,9 @@ async function loadOrders() {
   renderOrders(data.orders || []);
 }
 
+const COUNTRY_NAMES = { CH: 'Suisse' };
+function isAbroad(o) { return !!(o.adresse && o.adresse.pays && o.adresse.pays !== 'FR' && o.modeLivraisonCle !== 'retrait'); }
+
 function renderOrders(orders) {
   const list = document.getElementById('ordersList');
   if (orders.length === 0) {
@@ -345,7 +348,7 @@ function renderOrders(orders) {
           <span class="order-status status-${o.status}">${STATUS_LABELS[o.status] || o.status}</span>
         </div>
         <div class="order-detail">
-          ${escapeHtml(o.adresse?.rue || '')}, ${escapeHtml(o.adresse?.codePostal || '')} ${escapeHtml(o.adresse?.ville || '')}<br>
+          ${escapeHtml(o.adresse?.rue || '')}, ${escapeHtml(o.adresse?.codePostal || '')} ${escapeHtml(o.adresse?.ville || '')}${isAbroad(o) ? ` — <strong>${escapeHtml(COUNTRY_NAMES[o.adresse.pays] || o.adresse.pays)}</strong>` : ''}<br>
           ${escapeHtml(o.telephone || '')} — ${escapeHtml(o.email || '')}<br>
           ${escapeHtml(o.modeLivraison || '')}${o.pointRelaisNom ? ' — ' + escapeHtml(o.pointRelaisNom) : (o.pointRelaisCode ? ' (point ' + escapeHtml(o.pointRelaisCode) + ')' : '')} — ${o.poidsColisKg ? o.poidsColisKg.toFixed(2) + ' kg' : ''}<br>
           Paiement : ${escapeHtml(PAYMENT_LABELS[o.modePaiement] || o.modePaiement || 'Carte bancaire')}${o.reductionPourcent ? ` — <strong>réduction -${o.reductionPourcent}% appliquée</strong>` : ''}<br>
@@ -353,12 +356,13 @@ function renderOrders(orders) {
         </div>
         ${o.montantTotalEur != null ? `<div class="order-total">Total : ${o.montantTotalEur.toFixed(2)} €${o.sousTotalEur != null ? ` <span style="font-weight:400;font-size:12px;color:#999;">(sous-total ${o.sousTotalEur.toFixed(2)} €)</span>` : ''}</div>` : ''}
         <div class="order-content">${escapeHtml(contenu)}</div>
+        ${canSend && isAbroad(o) ? `<p class="order-detail"><strong>Envoi avec douane :</strong> créez l'étiquette et la déclaration sur Boxtal (contenu : spiruline alimentaire, origine France, valeur ${o.montantTotalEur != null ? o.montantTotalEur.toFixed(2) + ' €' : 'du total'} port compris), puis saisissez ici le numéro de suivi.</p>` : ''}
         ${trackingMsg}
         ${errorMsg}
         ${refundErrorMsg}
         <div class="order-actions">
           ${canMarkPaid ? `<button class="paid-btn" data-paid="${o.id}">Marquer comme payée</button>` : ''}
-          ${canSend ? `<button class="send-btn" data-send="${o.id}">${o.status === 'erreur' ? 'Réessayer' : 'Envoyer vers Boxtal'}</button>` : ''}
+          ${canSend ? `<button class="send-btn" data-send="${o.id}"${isAbroad(o) ? ' data-abroad="1"' : ''}>${isAbroad(o) ? 'Saisir le numéro de suivi' : (o.status === 'erreur' ? 'Réessayer' : 'Envoyer vers Boxtal')}</button>` : ''}
           ${canCancel ? `<button class="cancel-btn" data-cancel="${o.id}">Annuler la commande</button>` : ''}
         </div>
       </div>`;
@@ -422,13 +426,18 @@ async function cancelOrder(orderId, btn) {
 }
 
 async function sendToBoxtal(orderId, btn) {
+  let trackingNumber;
+  if (btn.dataset.abroad) {
+    trackingNumber = prompt('Numéro de suivi du colis (le client le recevra par email) :');
+    if (!trackingNumber || !trackingNumber.trim()) return;
+  }
   btn.disabled = true;
   btn.textContent = 'Envoi...';
   try {
     const res = await fetch('/api/admin-send-to-boxtal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderId })
+      body: JSON.stringify({ orderId, trackingNumber })
     });
     const data = await res.json();
     if (!res.ok) {

@@ -28,6 +28,8 @@ function packageDimensionsCm(poidsSpirulineKg) {
 const { requireAuth } = require('./_auth');
 const { getOrder, updateOrder } = require('./_orders');
 const { boxtalRequest } = require('./_boxtal');
+const { sendEmail } = require('./_mailer');
+const { shipmentSentHtml } = require('./_order-email');
 
 // Le nom exact du champ contenant le numéro de suivi n'est pas garanti à 100% sans un premier
 // envoi réel pour vérifier la réponse Boxtal : on tente de nombreux emplacements plausibles,
@@ -71,6 +73,38 @@ const SENDER = {
   },
 };
 
+// Hors de France, l'envoi passe la douane : l'étiquette et la déclaration se créent à la main sur
+// Boxtal, où tous les champs douaniers sont vérifiés. Ici, on enregistre seulement le numéro de
+// suivi obtenu, on passe la commande en « envoyée » et on prévient le client.
+async function recordManualShipment(order, trackingNumber, res) {
+  const number = String(trackingNumber || '').replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z0-9]{8,30}$/.test(number)) {
+    return res.status(400).json({ error: 'Pour l\'étranger, créez l\'envoi sur Boxtal puis saisissez ici son numéro de suivi' });
+  }
+  if (order.status !== 'a_traiter' && order.status !== 'erreur') {
+    return res.status(400).json({ error: 'Cette commande n\'est pas à expédier' });
+  }
+  const updated = await updateOrder(order.id, { status: 'envoye', boxtal: { manuel: true, trackingNumber: number } });
+  let emailSent = false;
+  if (updated.email) {
+    try {
+      await sendEmail({
+        to: updated.email,
+        subject: `Votre commande n°${updated.numeroCommande} est expédiée`,
+        html: shipmentSentHtml({
+          ...updated,
+          trackingNumber: number,
+          trackingUrl: `https://www.laposte.fr/outils/suivre-vos-envois?code=${number}`,
+        }),
+      });
+      emailSent = true;
+    } catch (emailErr) {
+      console.error('Échec de l\'envoi de l\'email de suivi', order.id, emailErr);
+    }
+  }
+  return res.status(200).json({ order: updated, emailSent });
+}
+
 function normalizePhone(phone) {
   const digits = (phone || '').replace(/[^0-9+]/g, '');
   if (digits.startsWith('+')) return digits;
@@ -85,10 +119,14 @@ module.exports = async (req, res) => {
   }
   if (!requireAuth(req, res)) return;
 
-  const { orderId } = req.body || {};
+  const { orderId, trackingNumber: manualTrackingNumber } = req.body || {};
   const order = orderId && (await getOrder(orderId));
   if (!order) {
     return res.status(404).json({ error: 'Commande introuvable' });
+  }
+
+  if (order.modeLivraisonCle !== 'retrait' && order.adresse && order.adresse.pays && order.adresse.pays !== 'FR') {
+    return recordManualShipment(order, manualTrackingNumber, res);
   }
 
   const isRelais = order.modeLivraisonCle === 'relais';

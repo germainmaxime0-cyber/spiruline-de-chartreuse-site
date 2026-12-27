@@ -3,7 +3,9 @@
 // n'est traitée/envoyée vers Boxtal qu'une fois le règlement reçu et validé depuis /admin.html
 // ("Marquer comme payée").
 
-const { CATALOG, SHIPPING_RATES, SHIPPING_LABELS, shippingCostFor } = require('./_catalog');
+const {
+  CATALOG, SHIPPING_RATES, shippingCostFor, shippingLabelFor, getCountry, deliveryError, amountError,
+} = require('./_catalog');
 const { getLoggedInEmail } = require('./_customer-auth');
 const { getCustomer, markCustomerOrdered } = require('./_customers');
 const { isFirstOrderEligible, recordOrderFingerprints } = require('./_first-order');
@@ -66,6 +68,12 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Coordonnées de livraison incomplètes' });
     }
 
+    const countryError = deliveryError({ address, shippingKey, paymentMethod: paymentMethod });
+    if (countryError) {
+      return res.status(400).json({ error: countryError });
+    }
+    if (getCountry(address.pays).noFreeShippingCode) codeFreeShipping = false;
+
     if (shippingKey === 'relais' && !pickupPointCode) {
       return res.status(400).json({ error: 'Point relais manquant' });
     }
@@ -92,11 +100,16 @@ module.exports = async (req, res) => {
 
     // Réduction en % appliquée uniquement sur le panier (jamais sur la livraison) ; grille de livraison
     // calculée sur le panier avant réduction, comme pour le paiement par carte.
-    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal);
+    const shippingCost = codeFreeShipping ? 0 : shippingCostFor(shippingKey, subtotal, address.pays);
     const discountedSubtotal = promoPercentOff
       ? Math.round(subtotal * (1 - promoPercentOff / 100) * 100) / 100
       : subtotal;
     const montantTotalEur = discountedSubtotal + shippingCost;
+
+    const limitError = amountError({ address, subtotal, total: montantTotalEur });
+    if (limitError) {
+      return res.status(400).json({ error: limitError });
+    }
 
     const orderNumber = await generateOrderNumber();
 
@@ -112,7 +125,7 @@ module.exports = async (req, res) => {
       nom: address.nom,
       adresse: { rue: address.rue, codePostal: address.codePostal, ville: address.ville, pays: address.pays },
       modeLivraisonCle: shippingKey,
-      modeLivraison: SHIPPING_LABELS[shippingKey],
+      modeLivraison: shippingLabelFor(shippingKey, address.pays),
       pointRelaisCode: pickupPointCode || null,
       pointRelaisNom: pickupPointName || null,
       poidsColisKg: parcelWeightG / 1000,
