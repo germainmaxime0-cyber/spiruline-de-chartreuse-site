@@ -95,7 +95,7 @@ module.exports = async (req, res) => {
       subtotal += variant.price * quantity;
       parcelWeightG += variant.weightG * quantity;
       netWeightG += variant.netG * quantity;
-      contenu.push({ description: `${product.name} — ${variant.weight}`, quantite: quantity });
+      contenu.push({ description: `${product.name} — ${variant.weight}`, quantite: quantity, prixUnitaireEur: variant.price });
     }
 
     // Réduction en % appliquée uniquement sur le panier (jamais sur la livraison) ; grille de livraison

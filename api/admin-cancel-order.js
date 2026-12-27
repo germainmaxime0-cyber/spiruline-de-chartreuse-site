@@ -8,6 +8,7 @@ const { getOrder, updateOrder } = require('./_orders');
 const { boxtalRequest } = require('./_boxtal');
 const { sendEmail } = require('./_mailer');
 const { cancellationHtml } = require('./_order-email');
+const { issueCreditNote, invoiceAttachments } = require('./_invoice');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -53,17 +54,24 @@ module.exports = async (req, res) => {
     }
   }
 
-  const updated = await updateOrder(order.id, {
+  let updated = await updateOrder(order.id, {
     status: 'annulee',
     boxtal: { ...order.boxtal, cancelError: boxtalCancelError },
     refundError,
   });
 
+  // Commande suisse déjà facturée : un avoir annule la facture.
+  try {
+    updated = await issueCreditNote(updated);
+  } catch (creditErr) {
+    console.error('Avoir non émis pour', order.id, creditErr);
+  }
+
   // L'envoi de l'email ne doit jamais faire échouer l'annulation : la commande est déjà marquée annulée
   // (et remboursée le cas échéant) même si la notification au client échoue.
   try {
     if (updated.email) {
-      await sendEmail({ to: updated.email, subject: `Votre commande n°${updated.numeroCommande} a été annulée`, html: cancellationHtml(updated) });
+      await sendEmail({ to: updated.email, subject: `Votre commande n°${updated.numeroCommande} a été annulée`, html: cancellationHtml(updated), attachments: await invoiceAttachments(updated, 'avoir') });
     }
   } catch (emailErr) {
     console.error('Échec de l\'envoi de l\'email d\'annulation', order.id, emailErr);

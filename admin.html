@@ -34,6 +34,7 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .cancel-btn{background:none;border:1px solid #b23b3b;color:#b23b3b;padding:7px 15px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;margin-left:0.5rem;}
 .cancel-btn:disabled{opacity:0.5;cursor:not-allowed;}
 .paid-btn{background:#2454a0;color:white;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;margin-left:0.5rem;}
+.invoice-link{display:inline-block;color:#0E7C74;font-size:12px;font-weight:700;margin:0 0.5rem;}
 .paid-btn:disabled{opacity:0.5;cursor:not-allowed;}
 .order-detail{font-size:13px;color:#555;line-height:1.7;}
 .order-content{font-size:13px;color:#333;margin-top:0.4rem;}
@@ -357,7 +358,7 @@ function renderOrders(orders) {
         </div>
         ${o.montantTotalEur != null ? `<div class="order-total">Total : ${o.montantTotalEur.toFixed(2)} €${o.sousTotalEur != null ? ` <span style="font-weight:400;font-size:12px;color:#999;">(sous-total ${o.sousTotalEur.toFixed(2)} €)</span>` : ''}</div>` : ''}
         <div class="order-content">${escapeHtml(contenu)}</div>
-        ${canSend && needsCustoms(o) ? `<p class="order-detail"><strong>Envoi avec douane :</strong> créez l'étiquette et la déclaration sur Boxtal (contenu : spiruline alimentaire, origine France, valeur ${o.montantTotalEur != null ? o.montantTotalEur.toFixed(2) + ' €' : 'du total'} port compris), puis saisissez ici le numéro de suivi.<br><strong>TVA :</strong> facturez hors taxes (exonération, article 262 I du CGI) et gardez la preuve de sortie de l'UE.</p>` : ''}
+        ${canSend && needsCustoms(o) ? `<p class="order-detail"><strong>Envoi avec douane :</strong> créez l'étiquette et la déclaration sur Boxtal (contenu : spiruline alimentaire, origine France, valeur ${o.montantTotalEur != null ? o.montantTotalEur.toFixed(2) + ' €' : 'du total'} port compris), puis saisissez ici le numéro de suivi.<br><strong>TVA :</strong> la facture hors taxes est à joindre au colis (lien ci-dessous). Gardez la preuve de sortie de l'UE.</p>` : ''}
         ${trackingMsg}
         ${errorMsg}
         ${refundErrorMsg}
@@ -365,6 +366,8 @@ function renderOrders(orders) {
           ${canMarkPaid ? `<button class="paid-btn" data-paid="${o.id}">Marquer comme payée</button>` : ''}
           ${canSend && !needsCustoms(o) ? `<button class="send-btn" data-send="${o.id}">${o.status === 'erreur' ? 'Réessayer' : 'Envoyer vers Boxtal'}</button>` : ''}
           ${canSend && isAbroad(o) ? `<button class="send-btn" data-send="${o.id}" data-manual="1">Saisir un numéro de suivi</button>` : ''}
+          ${needsCustoms(o) && (o.facture || (o.status !== 'en_attente_paiement' && o.status !== 'annulee')) ? `<a class="invoice-link" href="/api/admin-invoice?orderId=${encodeURIComponent(o.id)}">${o.facture ? `Facture ${escapeHtml(o.facture.numero)}` : 'Créer la facture'}</a>` : ''}
+          ${o.avoir ? `<a class="invoice-link" href="/api/admin-invoice?type=avoir&amp;orderId=${encodeURIComponent(o.id)}">Avoir ${escapeHtml(o.avoir.numero)}</a>` : ''}
           ${canCancel ? `<button class="cancel-btn" data-cancel="${o.id}">Annuler la commande</button>` : ''}
         </div>
       </div>`;

@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "stripe": "^16.0.0",
-    "@vercel/kv": "^2.0.0"
+    "@vercel/kv": "^2.0.0",
+    "pdf-lib": "^1.17.1"
   }
 }

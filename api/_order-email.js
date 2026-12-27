@@ -125,8 +125,17 @@ function customerRecapHtml(order) {
     ${totalsBreakdownHtml(order)}
     ${deliveryHtml(order)}
     ${customsNoteHtml(order)}
+    ${order.facture ? '<p>Votre facture est jointe &agrave; cet email.</p>' : ''}
     ${paymentInstructionsHtml(order)}
     <p>À bientôt,<br>L'équipe Spiruline de Chartreuse</p>
+  `);
+}
+
+function invoiceHtml(order) {
+  return wrapEmailHtml(`
+    <p>Bonjour ${order.prenom || ''},</p>
+    <p>Nous avons bien re&ccedil;u votre r&egrave;glement pour la commande <strong style="color:${BRAND_COLOR};">n&deg;${order.numeroCommande}</strong>. Votre facture est jointe &agrave; cet email.</p>
+    <p>&Agrave; bient&ocirc;t,<br>L'&eacute;quipe Spiruline de Chartreuse</p>
   `);
 }
 
@@ -151,6 +160,7 @@ function cancellationHtml(order) {
     <p>Bonjour ${order.prenom || ''},</p>
     <p>Votre commande <strong style="color:${BRAND_COLOR};">n&deg;${order.numeroCommande}</strong> a &eacute;t&eacute; annul&eacute;e.</p>
     <p>${refundText}</p>
+    ${order.avoir ? '<p>Votre avoir est joint &agrave; cet email.</p>' : ''}
     <p>Pour toute question, n'h&eacute;sitez pas &agrave; nous contacter.</p>
     <p>L'&eacute;quipe Spiruline de Chartreuse</p>
   `);
@@ -181,4 +191,4 @@ function shipmentSentHtml(order) {
   `);
 }
 
-module.exports = { customerRecapHtml, businessRecapHtml, cancellationHtml, shipmentSentHtml };
+module.exports = { invoiceHtml, customerRecapHtml, businessRecapHtml, cancellationHtml, shipmentSentHtml };

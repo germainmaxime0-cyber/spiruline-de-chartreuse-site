@@ -13,7 +13,8 @@ const RESEND_API_URL = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'Spiruline de Chartreuse <onboarding@resend.dev>';
 const DEFAULT_BUSINESS_TO = ['renaud.stalinski@gmail.com', 'germain.maxime0@gmail.com'];
 
-async function sendEmail({ to, subject, html }) {
+// attachments (facultatif) : [{ filename, content }], avec content encodé en base64.
+async function sendEmail({ to, subject, html, attachments }) {
   const res = await fetch(RESEND_API_URL, {
     method: 'POST',
     headers: {
@@ -25,6 +26,7 @@ async function sendEmail({ to, subject, html }) {
       to,
       subject,
       html,
+      ...(attachments && attachments.length ? { attachments } : {}),
     }),
   });
 
