@@ -326,20 +326,20 @@ const PAYMENT_LABELS = { carte: 'Carte bancaire', cheque: 'Chèque', virement: '
 
 // Voyants : verts quand toutes les commandes ont leur étiquette créée (ou ont été remises à la ferme),
 // rouges s'il reste au moins une commande dont le statut est dans LIGHT_RED_STATUSES.
-// Un virement pas encore reçu n'a pas d'étiquette : il garde donc le voyant rouge.
+// Un virement ou un chèque pas encore reçu n'a pas d'étiquette : il garde donc le voyant rouge.
 const LIGHT_RED_STATUSES = ['a_traiter', 'erreur', 'en_attente_paiement'];
 const ORDER_LIGHTS = [
-  { mode: 'carte', title: 'Carte bancaire' },
-  { mode: 'virement', title: 'Virement' },
+  { modes: ['carte'], title: 'Carte bancaire' },
+  { modes: ['virement', 'cheque'], title: 'Virement et chèque' },
 ];
 
 function renderLights(orders) {
-  document.getElementById('orderLights').innerHTML = ORDER_LIGHTS.map(({ mode, title }) => {
-    const ofMode = orders.filter((o) => (o.modePaiement || 'carte') === mode);
+  document.getElementById('orderLights').innerHTML = ORDER_LIGHTS.map(({ modes, title }) => {
+    const ofMode = orders.filter((o) => modes.includes(o.modePaiement || 'carte'));
     const todo = ofMode.filter((o) => LIGHT_RED_STATUSES.includes(o.status)).length;
     const unpaid = ofMode.filter((o) => o.status === 'en_attente_paiement').length;
     return `
-      <div class="order-light ${todo ? 'is-red' : 'is-green'}" data-light="${mode}">
+      <div class="order-light ${todo ? 'is-red' : 'is-green'}" data-light="${modes[0]}">
         <span class="order-light-dot" aria-hidden="true"></span>
         <div>
           <div class="order-light-title">${title}</div>
