@@ -26,7 +26,7 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .order-name{font-family:'Playfair Display',serif;font-size:17px;}
 .order-status{font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:4px 10px;border-radius:12px;}
 .status-a_traiter{background:#fdf0d5;color:#a06a00;}
-.status-envoye{background:#E3F5F3;color:#0E7C74;}
+.status-envoye,.status-remise{background:#E3F5F3;color:#0E7C74;}
 .status-erreur{background:#fbe2e2;color:#b23b3b;}
 .status-annulee{background:#e5e5e5;color:#666;}
 .status-en_attente_paiement{background:#e3ecf7;color:#2454a0;}
@@ -44,6 +44,16 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 .send-btn:disabled{background:#ccc;cursor:not-allowed;}
 .order-error{color:#b23b3b;font-size:12px;margin-top:0.4rem;}
 .empty{color:#999;}
+.order-lights{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;max-width:900px;}
+.order-light{flex:1 1 260px;display:flex;align-items:center;gap:1rem;background:white;border-radius:12px;padding:1rem 1.4rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.order-light-dot{flex:none;width:26px;height:26px;border-radius:50%;background:#ccc;}
+.order-light.is-green .order-light-dot{background:#2e9e4f;box-shadow:0 0 0 5px rgba(46,158,79,0.18);}
+.order-light.is-red .order-light-dot{background:#d13438;box-shadow:0 0 0 5px rgba(209,52,56,0.18);}
+.order-light-title{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:0.04em;}
+.order-light-text{font-size:16px;font-weight:700;}
+.order-light.is-green .order-light-text{color:#237a3d;}
+.order-light.is-red .order-light-text{color:#b23b3b;}
+.order-light-note{font-size:12px;color:#2454a0;}
 
 .admin-tabs{display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;}
 .admin-tab{background:white;border:1px solid #e0d8cc;color:#555;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;}
@@ -131,6 +141,7 @@ h1{font-family:'Playfair Display',serif;font-size:28px;color:#0E7C74;margin-bott
 
   <div id="ordersView">
     <h1>Commandes à traiter</h1>
+    <div class="order-lights" id="orderLights" role="status"></div>
     <div class="orders" id="ordersList"></div>
   </div>
 
@@ -310,8 +321,34 @@ ADMIN_TABS.forEach((tab) => {
   });
 });
 
-const STATUS_LABELS = { a_traiter: 'À traiter', envoye: 'Envoyé à Boxtal', erreur: 'Erreur', annulee: 'Annulée', en_attente_paiement: 'En attente de paiement' };
+const STATUS_LABELS = { a_traiter: 'À traiter', envoye: 'Envoyé à Boxtal', remise: 'Remise au client', erreur: 'Erreur', annulee: 'Annulée', en_attente_paiement: 'En attente de paiement' };
 const PAYMENT_LABELS = { carte: 'Carte bancaire', cheque: 'Chèque', virement: 'Virement' };
+
+// Voyants : verts quand toutes les commandes ont leur étiquette créée (ou ont été remises à la ferme),
+// rouges s'il reste au moins une commande dont le statut est dans LIGHT_RED_STATUSES.
+// Un virement ou un chèque pas encore reçu n'a pas d'étiquette : il garde donc le voyant rouge.
+const LIGHT_RED_STATUSES = ['a_traiter', 'erreur', 'en_attente_paiement'];
+const ORDER_LIGHTS = [
+  { modes: ['carte'], title: 'Carte bancaire' },
+  { modes: ['virement', 'cheque'], title: 'Virement et chèque' },
+];
+
+function renderLights(orders) {
+  document.getElementById('orderLights').innerHTML = ORDER_LIGHTS.map(({ modes, title }) => {
+    const ofMode = orders.filter((o) => modes.includes(o.modePaiement || 'carte'));
+    const todo = ofMode.filter((o) => LIGHT_RED_STATUSES.includes(o.status)).length;
+    const unpaid = ofMode.filter((o) => o.status === 'en_attente_paiement').length;
+    return `
+      <div class="order-light ${todo ? 'is-red' : 'is-green'}" data-light="${modes[0]}">
+        <span class="order-light-dot" aria-hidden="true"></span>
+        <div>
+          <div class="order-light-title">${title}</div>
+          <div class="order-light-text">${todo ? `${todo} commande${todo > 1 ? 's' : ''} à traiter` : 'Tout est traité'}</div>
+          ${unpaid ? `<div class="order-light-note">dont ${unpaid} en attente de paiement</div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
 
 async function loadOrders() {
   const res = await fetch('/api/admin-orders');
@@ -329,6 +366,7 @@ function needsCustoms(o) { return isAbroad(o) && o.adresse.pays === 'CH'; }
 function isAbroad(o) { return !!(o.adresse && o.adresse.pays && o.adresse.pays !== 'FR' && o.modeLivraisonCle !== 'retrait'); }
 
 function renderOrders(orders) {
+  renderLights(orders);
   const list = document.getElementById('ordersList');
   if (orders.length === 0) {
     list.innerHTML = '<p class="empty">Aucune commande pour le moment.</p>';
@@ -338,6 +376,7 @@ function renderOrders(orders) {
   list.innerHTML = orders.map((o) => {
     const contenu = (o.contenu || []).map((c) => `${c.quantite}× ${c.description}`).join(', ');
     const canSend = (o.status === 'a_traiter' || o.status === 'erreur') && o.modeLivraisonCle !== 'retrait';
+    const canMarkPickedUp = o.status === 'a_traiter' && o.modeLivraisonCle === 'retrait';
     const canCancel = o.status !== 'annulee';
     const canMarkPaid = o.status === 'en_attente_paiement';
     const errorMsg = o.status === 'erreur' && o.boxtal && o.boxtal.error ? `<p class="order-error">${escapeHtml(o.boxtal.error)}</p>` : '';
@@ -364,6 +403,7 @@ function renderOrders(orders) {
         ${refundErrorMsg}
         <div class="order-actions">
           ${canMarkPaid ? `<button class="paid-btn" data-paid="${o.id}">Marquer comme payée</button>` : ''}
+          ${canMarkPickedUp ? `<button class="send-btn" data-picked-up="${o.id}">Marquer comme remise au client</button>` : ''}
           ${canSend && !needsCustoms(o) ? `<button class="send-btn" data-send="${o.id}">${o.status === 'erreur' ? 'Réessayer' : 'Envoyer vers Boxtal'}</button>` : ''}
           ${canSend && isAbroad(o) ? `<button class="send-btn" data-send="${o.id}" data-manual="1">Saisir un numéro de suivi</button>` : ''}
           ${needsCustoms(o) && (o.facture || (o.status !== 'en_attente_paiement' && o.status !== 'annulee')) ? `<a class="invoice-link" href="/api/admin-invoice?orderId=${encodeURIComponent(o.id)}">${o.facture ? `Facture ${escapeHtml(o.facture.numero)}` : 'Créer la facture'}</a>` : ''}
@@ -379,6 +419,9 @@ function renderOrders(orders) {
   list.querySelectorAll('[data-cancel]').forEach((btn) => {
     btn.addEventListener('click', () => cancelOrder(btn.getAttribute('data-cancel'), btn));
   });
+  list.querySelectorAll('[data-picked-up]').forEach((btn) => {
+    btn.addEventListener('click', () => markPickedUp(btn.getAttribute('data-picked-up'), btn));
+  });
   list.querySelectorAll('[data-paid]').forEach((btn) => {
     btn.addEventListener('click', () => markPaid(btn.getAttribute('data-paid'), btn));
   });
@@ -392,6 +435,27 @@ async function markPaid(orderId, btn) {
   btn.textContent = 'Validation...';
   try {
     const res = await fetch('/api/admin-mark-paid', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Échec de la mise à jour.');
+    }
+  } catch (err) {
+    alert('Échec de la mise à jour (erreur réseau).');
+  } finally {
+    loadOrders();
+  }
+}
+
+async function markPickedUp(orderId, btn) {
+  if (!confirm('Confirmer que le client est venu chercher cette commande ?')) return;
+  btn.disabled = true;
+  btn.textContent = 'Validation...';
+  try {
+    const res = await fetch('/api/admin-mark-picked-up', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId })
