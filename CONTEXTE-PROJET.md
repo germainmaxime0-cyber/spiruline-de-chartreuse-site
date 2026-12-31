@@ -53,6 +53,6 @@ Hero (Maxime bassins) → Ce qui nous distingue (6 illustrations) → La récolt
 - CTA double : Commander + Visiter la ferme
 
 ## Produits et prix
-- Paillettes : à partir de 16 €
-- Poudre : à partir de 17 €
-- Comprimés : à partir de 19 €
+- Paillettes : à partir de 17 €
+- Poudre : à partir de 18 €
+- Comprimés : à partir de 20 €
