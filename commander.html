@@ -310,6 +310,16 @@ a{text-decoration:none;}
 .email-recap{background:#E3F5F3;border-radius:10px;padding:10px 12px;margin:0.9rem 0 0.4rem;font-size:13px;color:#2d2d2d;line-height:1.5;}
 .email-recap strong{display:block;font-size:15px;color:#094A42;word-break:break-all;margin:2px 0;}
 .email-recap button{background:none;border:none;padding:0;font-size:12px;font-weight:700;color:#0E7C74;cursor:pointer;text-decoration:underline;font-family:'Lato',sans-serif;}
+.email-confirm{border:none;border-radius:16px;padding:1.6rem 1.4rem 1.3rem;width:min(420px,calc(100vw - 32px));margin:auto;color:#2d2d2d;font-family:'Lato',sans-serif;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.3);}
+.email-confirm::backdrop{background:rgba(9,40,36,0.6);}
+.email-confirm h3{font-size:20px;color:#094A42;margin:0 0 0.6rem;outline:none;}
+.email-confirm p{font-size:14px;line-height:1.5;margin:0;}
+.email-confirm-value{display:block;background:#E3F5F3;border-radius:10px;padding:14px 12px;margin:0.9rem 0;font-size:19px;color:#094A42;overflow-wrap:anywhere;}
+.email-confirm .email-suggest{margin:0 0 0.9rem;font-size:14px;}
+.email-confirm .email-suggest button{font-size:14px;}
+.email-confirm input{width:100%;box-sizing:border-box;padding:12px;margin:0.4rem 0 0.9rem;border:1px solid #bbb;border-radius:8px;font-size:16px;font-family:'Lato',sans-serif;}
+.email-confirm label{display:block;text-align:left;font-size:14px;font-weight:700;}
+.email-confirm-edit{display:block;width:100%;background:white;color:#0E7C74;border:2px solid #0E7C74;padding:12px;margin-top:0.7rem;border-radius:25px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;}
 .field-error-msg{color:#a13d2f;font-size:12px;font-weight:700;margin:0.25rem 0 0.4rem;text-align:left;}
 .field-error-msg[hidden]{display:none;}
 </style>
@@ -706,6 +716,22 @@ a{text-decoration:none;}
   </div>
   </div>
 </div>
+
+<dialog class="email-confirm" id="emailConfirm" aria-labelledby="emailConfirmTitle">
+  <div id="emailConfirmView">
+    <h3 id="emailConfirmTitle" tabindex="-1">Votre adresse email est-elle correcte&nbsp;?</h3>
+    <p id="emailConfirmLabel"></p>
+    <strong class="email-confirm-value" id="emailConfirmValue"></strong>
+    <p class="email-suggest" id="emailConfirmSuggest" style="display:none;"></p>
+    <button type="button" class="checkout-btn" id="emailConfirmYes">Oui, continuer &rarr;</button>
+    <button type="button" class="email-confirm-edit" id="emailConfirmEdit">Non, modifier l'adresse</button>
+  </div>
+  <form id="emailConfirmForm" novalidate style="display:none;">
+    <label for="emailConfirmInput">Votre adresse email</label>
+    <input type="email" id="emailConfirmInput" autocomplete="email" autocapitalize="none" spellcheck="false">
+    <button type="submit" class="checkout-btn">Enregistrer l'adresse</button>
+  </form>
+</dialog>
 
 <footer class="footer">
   <div>
@@ -1510,17 +1536,84 @@ document.getElementById('addrEmail').addEventListener('input', () => {
   if (pendingEmailSuggestion) refreshEmailSuggestion();
 });
 document.querySelectorAll('input[name="shipping"]').forEach(r => r.addEventListener('change', refreshEmailRecap));
+// Compte connecté avec « Livrer à mon adresse » : on passe en « autre adresse » pour pouvoir modifier.
+function unlockEmailField() {
+  const choice = document.getElementById('deliveryChoice');
+  if (document.getElementById('addrEmail').readOnly && choice) { choice.value = 'other'; applyDeliveryChoice(); }
+}
 document.getElementById('emailRecapEdit').addEventListener('click', () => {
   const input = document.getElementById('addrEmail');
-  if (input.readOnly) {
-    // Compte connecté avec « Livrer à mon adresse » : on passe en « autre adresse » pour pouvoir modifier.
-    const choice = document.getElementById('deliveryChoice');
-    if (choice) { choice.value = 'other'; applyDeliveryChoice(); }
-  }
+  unlockEmailField();
   input.scrollIntoView({ block: 'center', behavior: 'smooth' });
   input.focus({ preventScroll: true });
   input.select();
 });
+
+// --- Dernière vérification avant de payer : le client doit confirmer son email, ou le corriger sur place ---
+// Le simple rappel au-dessus du bouton ne suffisait pas : des clients se trompaient encore avant le @,
+// ce qu'aucun contrôle automatique ne peut voir, et ne recevaient pas le suivi de leur colis.
+let confirmedEmail = null;
+function showEmailConfirmView() {
+  const $ = (id) => document.getElementById(id);
+  const email = $('addrEmail').value.trim();
+  $('emailConfirmLabel').textContent = $('emailRecapLabel').textContent;
+  $('emailConfirmValue').textContent = email;
+  const suggestion = dismissedEmailSuggestions.has(email.toLowerCase()) ? null : suggestEmail(email);
+  $('emailConfirmSuggest').style.display = suggestion ? 'block' : 'none';
+  if (suggestion) {
+    $('emailConfirmSuggest').innerHTML = `Vouliez-vous dire <strong>${escapeHtml(suggestion)}</strong>&nbsp;? <button type="button" class="yes">Oui, corriger</button>`;
+    $('emailConfirmSuggest').querySelector('button').addEventListener('click', () => setCheckoutEmail(suggestion));
+  }
+  $('emailConfirmForm').style.display = 'none';
+  $('emailConfirmView').style.display = 'block';
+  // Titre plutôt que bouton : un appui réflexe sur Entrée ne doit pas valider sans lecture.
+  $('emailConfirmTitle').focus();
+}
+function setCheckoutEmail(email) {
+  const input = document.getElementById('addrEmail');
+  if (email !== input.value.trim()) {
+    unlockEmailField();
+    input.value = email;
+    clearFieldError(input);
+    refreshEmailRecap();
+    refreshEmailSuggestion();
+  }
+  showEmailConfirmView();
+}
+document.getElementById('emailConfirmEdit').addEventListener('click', () => {
+  const input = document.getElementById('emailConfirmInput');
+  document.getElementById('emailConfirmView').style.display = 'none';
+  document.getElementById('emailConfirmForm').style.display = 'block';
+  clearFieldError(input);
+  input.value = document.getElementById('addrEmail').value.trim();
+  input.focus();
+});
+document.getElementById('emailConfirmForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('emailConfirmInput');
+  const email = input.value.trim();
+  if (!EMAIL_RE.test(email)) { setFieldError(input, 'Adresse email invalide (ex. nom@exemple.fr)'); input.focus(); return; }
+  setCheckoutEmail(email);
+});
+document.getElementById('emailConfirmYes').addEventListener('click', () => {
+  document.getElementById('emailConfirm').close('ok');
+});
+// Renvoie l'adresse confirmée, ou null si le client ferme la fenêtre (touche Échap / retour).
+function confirmEmail() {
+  const dialog = document.getElementById('emailConfirm');
+  const current = () => document.getElementById('addrEmail').value.trim();
+  if (current() === confirmedEmail || !dialog.showModal) return Promise.resolve(current());
+  return new Promise((resolve) => {
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'ok') { resolve(null); return; }
+      confirmedEmail = current();
+      resolve(confirmedEmail);
+    }, { once: true });
+    dialog.showModal();
+    showEmailConfirmView();
+  });
+}
 
 document.getElementById('checkoutBtn').addEventListener('click', async function() {
   const btn = this;
@@ -1590,6 +1683,9 @@ document.getElementById('checkoutBtn').addEventListener('click', async function(
     pickupPointCode = selectedRelayPoint.code;
     pickupPointName = selectedRelayPoint.name;
   }
+
+  address.email = await confirmEmail();
+  if (!address.email) return;
 
   btn.disabled = true;
 
